@@ -10,12 +10,12 @@ AudioScratch2 is a planned local-first audio transcription and summarization app
 - Normalize audio with FFmpeg.
 - Transcribe speech with faster-whisper.
 - Assign speaker labels with pyannote diarization where possible.
-- Summarize transcript content with Ollama and a local LLM.
+- Summarize transcript content with Ollama or an OpenAI-compatible local server such as LM Studio.
 - Show job progress, transcript, speaker turns, and final summary in a Next.js UI.
 
 ## Current Workspace Status
 
-This workspace currently contains planning documentation only. No runtime application has been scaffolded yet.
+This workspace contains a Dockerized MVP scaffold with a Next.js UI, Python and TypeScript APIs, Python and TypeScript workers, PostgreSQL, Redis, and shared API contracts.
 
 Local inspection on this machine found:
 
@@ -30,22 +30,23 @@ Local inspection on this machine found:
 - Python: `3.14.4`
 - FFmpeg: `N-123978-g3b19a61837-20260416`
 - Git: `2.54.0.windows.1`
-- Ollama model installed: `qwen3.5:35b-a3b`, 36B MoE, Q4_K_M, 262144 context length, 23 GB on disk
+- Ollama model installed for production default: `qwen3.5:4b`, Q4_K_M, fits the RTX 3060 6 GB VRAM split better than the larger local Qwen models.
 
 PowerShell script execution currently blocks `npm.ps1`. Use `npm.cmd` in PowerShell, or run npm from `cmd.exe`, until execution policy is intentionally changed.
 
 ## Recommended Stack
 
-- Frontend: Next.js App Router, TypeScript, React, Tailwind CSS or CSS modules.
-- Backend API: FastAPI, Pydantic, SQLAlchemy, Alembic.
-- Worker: Python worker using RQ plus Redis for MVP.
+- Frontend: Next.js App Router, TypeScript, React, CSS modules/plain CSS.
+- Python runtime: FastAPI API plus Python worker for the strongest current faster-whisper and pyannote path.
+- TypeScript runtime: Fastify API plus Node.js 24 worker for the all-TypeScript orchestration path.
 - Database: PostgreSQL.
+- Queue: Redis list `audio-jobs`, shared by both runtimes.
 - Storage: Docker volume for MVP; MinIO later if object storage semantics are needed.
 - Audio validation: file signature sniffing plus FFmpeg `ffprobe`.
 - Audio conversion: FFmpeg.
-- ASR: faster-whisper with CTranslate2 Whisper models.
-- Speaker diarization: pyannote.audio with `pyannote/speaker-diarization-3.1`.
-- Local LLM: Ollama `/api/chat`, starting with installed `qwen3.5:35b-a3b`.
+- ASR: Python `faster-whisper` adapter for real local transcription; TypeScript worker keeps ASR behind a provider adapter.
+- Speaker diarization: Python `pyannote.audio` with `pyannote/speaker-diarization-community-1`; TypeScript worker keeps diarization behind a provider adapter.
+- Local LLM: LM Studio `/v1/chat/completions` with `google/gemma-4-e4b` in `.env.prod`, or Ollama `/api/chat` when `SUMMARY_PROVIDER=ollama`.
 
 ## Documentation Map
 
@@ -76,7 +77,7 @@ worker
   |---- ffmpeg / ffprobe
   |---- faster-whisper
   |---- pyannote
-  |---- ollama
+  |---- lmstudio / ollama / openai-compatible
 ```
 
 ## GitHub Flow
@@ -97,14 +98,45 @@ Each pull request should include:
 - migration notes when database schema changes
 - documentation updates when behavior changes
 
-## First Build Step
+## Running The Current Docker MVP
 
-The first implementation branch should create the repository scaffold:
+Mock Python runtime:
 
-- `apps/web` for the Next.js UI
-- `services/api` for FastAPI
-- `services/worker` for the processing worker
-- `packages/shared` if TypeScript API types are shared later
-- `infra/docker` or root-level Docker Compose files
-- `docs` for design, API, operations, and troubleshooting
+```powershell
+npm run dev:py
+```
 
+Open `http://localhost:3000`. The UI calls the Python API on `http://localhost:8000`.
+
+Mock TypeScript runtime:
+
+```powershell
+npm run dev:ts
+```
+
+Open `http://localhost:3000`. The active runtime API is exposed on `http://localhost:8000` for both Python and TypeScript profiles.
+
+The dev scripts always use `.env.example`, which keeps ASR, diarization, and summary providers on mock mode so the containers can start without model downloads.
+
+Production Python runtime with real local models:
+
+```powershell
+npm run prod:py
+```
+
+Production TypeScript API runtime with the real Python ML worker:
+
+```powershell
+npm run prod:ts
+```
+
+Both production scripts use `.env.prod`. Before running them:
+
+- start LM Studio server on port `1234` with `google/gemma-4-e4b`; for Docker access use `lms server start --port 1234 --bind 0.0.0.0`
+- for host Ollama, make it reachable from Docker: set user environment variable `OLLAMA_HOST=0.0.0.0:11434`, then restart Ollama
+- `.env.prod` uses `DIARIZATION_PROVIDER=pyannote`; set `HF_TOKEN` in the shell or a local-only env edit after accepting the pyannote model terms. For token-free smoke tests, temporarily set `DIARIZATION_PROVIDER=mock`.
+- keep enough free disk space for faster-whisper, pyannote, and PyTorch model caches
+
+Set `SUMMARY_PROVIDER` to choose the summary adapter. Use provider-specific values first: `OLLAMA_BASE_URL`/`OLLAMA_MODEL`, `LMSTUDIO_BASE_URL`/`LMSTUDIO_MODEL`, or `OPENAI_COMPAT_BASE_URL`/`OPENAI_COMPAT_MODEL`. `LLM_BASE_URL` and `LLM_MODEL` are generic fallbacks.
+
+`prod:ts` intentionally runs the TypeScript API with the Python worker because faster-whisper and pyannote are the supported real local ML path. The all-TypeScript worker remains available for mock-mode orchestration through `npm run dev:ts`.

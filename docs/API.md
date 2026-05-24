@@ -5,7 +5,8 @@
 Local development:
 
 ```text
-http://localhost:8000
+Python profile: http://localhost:8000
+TypeScript profile: http://localhost:8000
 ```
 
 The Next.js app should call the API through an environment variable:
@@ -171,7 +172,7 @@ Response:
   "metadata": {
     "asr_model": "faster-whisper-large-v3-turbo",
     "diarization_model": "pyannote/speaker-diarization-3.1",
-    "summary_model": "qwen3.5:35b-a3b",
+    "summary_model": "qwen3.5:4b",
     "audio_duration_seconds": 3582.4,
     "processing_seconds": 641.7
   }
@@ -208,4 +209,3 @@ DIARIZATION_FAILED
 SUMMARY_FAILED
 INTERNAL_ERROR
 ```
-

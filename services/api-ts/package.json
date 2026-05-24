@@ -1,0 +1,25 @@
+{
+  "name": "@audioscratch/api-ts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/src/server.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fastify/cors": "11.2.0",
+    "@fastify/multipart": "9.3.0",
+    "fastify": "5.8.5",
+    "pg": "8.16.3",
+    "redis": "5.10.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.3",
+    "@types/pg": "8.16.0",
+    "typescript": "6.0.3",
+    "vitest": "4.1.5"
+  }
+}

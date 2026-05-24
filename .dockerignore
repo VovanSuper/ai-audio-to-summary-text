@@ -1,0 +1,8 @@
+**/node_modules
+**/.next
+**/.vite
+**/*.tsbuildinfo
+.git
+.env
+.env.prod
+sound.mp3

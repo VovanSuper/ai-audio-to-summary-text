@@ -24,7 +24,7 @@ Worker
   - runs ASR
   - runs diarization
   - aligns speakers to transcript
-  - calls Ollama for summary
+  - calls the configured local LLM provider for summary
   - persists outputs
 
 PostgreSQL
@@ -56,7 +56,27 @@ Recommended Docker Compose services:
 - `ollama`: optional container if not using host Ollama.
 - `minio`: optional object storage for production-like local testing.
 
-For this Windows workstation, start by using host Ollama at `http://host.docker.internal:11434`. Running Ollama inside Docker with GPU access can be added later, but host Ollama is already installed and has the target model.
+For this Windows workstation, use a host local LLM server by default for production scripts. The current `.env.prod` points workers at LM Studio through `SUMMARY_PROVIDER=lmstudio`, `LMSTUDIO_BASE_URL=http://host.docker.internal:1234`, and `LMSTUDIO_MODEL=google/gemma-4-e4b`. Ollama remains supported by switching `SUMMARY_PROVIDER=ollama` with `OLLAMA_BASE_URL` and `OLLAMA_MODEL`.
+
+Two runtime profiles are available:
+
+```powershell
+docker compose --profile python up --build
+docker compose --profile typescript up --build
+```
+
+Both profiles expose the active API on `localhost:8000`. Run one runtime profile at a time.
+
+NPM scripts:
+
+```powershell
+npm run dev:py
+npm run dev:ts
+npm run prod:py
+npm run prod:ts
+```
+
+`dev:*` scripts use `.env.example` and mock providers. `prod:py` uses the Python API and Python ML worker with `.env.prod`. `prod:ts` uses the TypeScript API with the Python ML worker because the real ASR/diarization stack is Python-based.
 
 ## Backend Responsibilities
 
@@ -180,10 +200,10 @@ If CUDA memory errors occur:
 
 ## Diarization
 
-Recommended diarization engine:
+Recommended Python diarization engine:
 
 - Library: `pyannote.audio`
-- Model: `pyannote/speaker-diarization-3.1`
+- Model: `pyannote/speaker-diarization-community-1`
 
 Operational requirements:
 
@@ -200,9 +220,9 @@ ASR and diarization produce different segment boundaries. Alignment should be de
 
 1. Prefer word-level timestamps when available.
 2. For each word, find the diarization segment with maximum time overlap.
-3. Group adjacent words with the same speaker into transcript segments.
-4. If word timestamps are unavailable, assign each ASR segment to the speaker with maximum segment overlap.
-5. Mark low-overlap segments as `UNKNOWN_SPEAKER`.
+3. Use a small configurable alignment tolerance around word boundaries to absorb ASR/diarization rounding gaps.
+4. Group adjacent words with the same speaker into transcript segments.
+5. If real diarization is enabled but produces no turns, fail the job instead of silently returning one `UNKNOWN_SPEAKER` transcript.
 
 Store both:
 
@@ -213,31 +233,40 @@ This makes debugging diarization errors possible without rerunning ASR.
 
 ## LLM Summarization
 
-Use Ollama directly over HTTP.
+Use the configured local LLM provider directly over HTTP.
 
-Default endpoint:
+Production endpoint:
+
+```text
+LM Studio:
+
+```text
+POST http://host.docker.internal:1234/v1/chat/completions
+```
+
+Ollama:
 
 ```text
 POST http://host.docker.internal:11434/api/chat
 ```
+```
 
-Default model:
+Production model:
 
 ```text
-qwen3.5:35b-a3b
+google/gemma-4-e4b
 ```
 
 Why this model:
 
 - It is already installed locally.
-- It has a very large context window.
-- It is likely strong enough for structured summaries and action extraction.
+- It has a large context window for longer transcripts.
+- It should produce stronger Russian structured summaries than the smaller mock-development target.
 
 Hardware caveat:
 
-- The model is 23 GB on disk while the GPU has 6 GB VRAM.
-- Expect partial CPU/RAM inference and slower responses.
-- Benchmark before promising interactive latency.
+- The model is larger than GPU VRAM and may partially run through system RAM.
+- Keep `SUMMARY_PROVIDER=mock` for infrastructure development and CI.
 
 Summary prompt strategy:
 
@@ -302,7 +331,7 @@ summaries
 - Generate storage keys with UUIDs.
 - Use subprocess argument arrays for FFmpeg and ffprobe.
 - Set process timeouts.
-- Keep Hugging Face and Ollama settings server-side.
+- Keep Hugging Face and local LLM provider settings server-side.
 - Do not log full transcripts by default because transcripts may contain personal data.
 - Add a retention cleanup job early.
 - Rate-limit uploads even for local MVP.
@@ -327,4 +356,3 @@ Metrics to track:
 - diarization runtime divided by audio duration
 - summarization token count and duration
 - job success/failure rate
-

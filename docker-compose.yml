@@ -1,0 +1,213 @@
+name: audioscratch2
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-audioscratch}
+      POSTGRES_USER: ${POSTGRES_USER:-audioscratch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-audioscratch}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-audioscratch} -d ${POSTGRES_DB:-audioscratch}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-vovansuper@mail.ru}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redisinsight:
+    image: redis/redisinsight:latest
+    ports:
+      - "5540:5540"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+
+  api-py:
+    profiles: ["python"]
+    build:
+      context: .
+      dockerfile: services/api-py/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://audioscratch:audioscratch@postgres:5432/audioscratch}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      QUEUE_NAME: ${QUEUE_NAME:-audio-jobs}
+      STORAGE_ROOT: /data
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
+    ports:
+      - "8000:8000"
+    volumes:
+      - audio-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker-py:
+    profiles: ["python", "typescript-prod"]
+    build:
+      context: .
+      dockerfile: services/worker-py/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://audioscratch:audioscratch@postgres:5432/audioscratch}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      QUEUE_NAME: ${QUEUE_NAME:-audio-jobs}
+      STORAGE_ROOT: /data
+      MAX_AUDIO_SECONDS: ${MAX_AUDIO_SECONDS:-7200}
+      ASR_PROVIDER: ${ASR_PROVIDER:-mock}
+      ASR_MODEL: ${ASR_MODEL:-deepdml/faster-whisper-large-v3-turbo-ct2}
+      ASR_DEVICE: ${ASR_DEVICE:-auto}
+      ASR_COMPUTE_TYPE: ${ASR_COMPUTE_TYPE:-auto}
+      ASR_CPU_THREADS: ${ASR_CPU_THREADS:-}
+      ASR_BEAM_SIZE: ${ASR_BEAM_SIZE:-5}
+      ASR_VAD_FILTER: ${ASR_VAD_FILTER:-true}
+      ASR_LOCAL_FILES_ONLY: ${ASR_LOCAL_FILES_ONLY:-true}
+      ASR_LANGUAGE: ${ASR_LANGUAGE:-}
+      DIARIZATION_PROVIDER: ${DIARIZATION_PROVIDER:-mock}
+      DIARIZATION_MODEL: ${DIARIZATION_MODEL:-pyannote/speaker-diarization-community-1}
+      DIARIZATION_DEVICE: ${DIARIZATION_DEVICE:-auto}
+      DIARIZATION_SPEAKER_COUNT: ${DIARIZATION_SPEAKER_COUNT:-}
+      DIARIZATION_MIN_SPEAKERS: ${DIARIZATION_MIN_SPEAKERS:-}
+      DIARIZATION_MAX_SPEAKERS: ${DIARIZATION_MAX_SPEAKERS:-}
+      DIARIZATION_ALIGNMENT_TOLERANCE_SECONDS: ${DIARIZATION_ALIGNMENT_TOLERANCE_SECONDS:-0.3}
+      SUMMARY_PROVIDER: ${SUMMARY_PROVIDER:-mock}
+      SUMMARY_TIMEOUT_SECONDS: ${SUMMARY_TIMEOUT_SECONDS:-600}
+      SUMMARY_NUM_PREDICT: ${SUMMARY_NUM_PREDICT:-700}
+      SUMMARY_TEMPERATURE: ${SUMMARY_TEMPERATURE:-0.1}
+      SUMMARY_RESPONSE_FORMAT: ${SUMMARY_RESPONSE_FORMAT:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      LMSTUDIO_BASE_URL: ${LMSTUDIO_BASE_URL:-}
+      LMSTUDIO_MODEL: ${LMSTUDIO_MODEL:-}
+      OPENAI_COMPAT_BASE_URL: ${OPENAI_COMPAT_BASE_URL:-}
+      OPENAI_COMPAT_MODEL: ${OPENAI_COMPAT_MODEL:-}
+      OPENAI_COMPAT_RESPONSE_FORMAT: ${OPENAI_COMPAT_RESPONSE_FORMAT:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      HF_TOKEN: ${HF_TOKEN:-}
+      HF_HOME: /models/huggingface
+      HF_DOWNLOAD_WORKERS: ${HF_DOWNLOAD_WORKERS:-4}
+      HF_LOCAL_FILES_ONLY: ${HF_LOCAL_FILES_ONLY:-false}
+      MODEL_CACHE_ON_STARTUP: ${MODEL_CACHE_ON_STARTUP:-true}
+      TORCH_HOME: /models/torch
+    volumes:
+      - audio-data:/data
+      - hf-cache:/models/huggingface
+      - torch-cache:/models/torch
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  api-ts:
+    profiles: ["typescript", "typescript-prod"]
+    build:
+      context: .
+      dockerfile: services/api-ts/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://audioscratch:audioscratch@postgres:5432/audioscratch}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      QUEUE_NAME: ${QUEUE_NAME:-audio-jobs}
+      STORAGE_ROOT: /data
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
+    ports:
+      - "8000:8000"
+    volumes:
+      - audio-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker-ts:
+    profiles: ["typescript"]
+    build:
+      context: .
+      dockerfile: services/worker-ts/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://audioscratch:audioscratch@postgres:5432/audioscratch}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      QUEUE_NAME: ${QUEUE_NAME:-audio-jobs}
+      STORAGE_ROOT: /data
+      MAX_AUDIO_SECONDS: ${MAX_AUDIO_SECONDS:-7200}
+      ASR_PROVIDER: ${ASR_PROVIDER:-mock}
+      DIARIZATION_PROVIDER: ${DIARIZATION_PROVIDER:-mock}
+      DIARIZATION_SPEAKER_COUNT: ${DIARIZATION_SPEAKER_COUNT:-}
+      DIARIZATION_MIN_SPEAKERS: ${DIARIZATION_MIN_SPEAKERS:-}
+      DIARIZATION_MAX_SPEAKERS: ${DIARIZATION_MAX_SPEAKERS:-}
+      DIARIZATION_ALIGNMENT_TOLERANCE_SECONDS: ${DIARIZATION_ALIGNMENT_TOLERANCE_SECONDS:-0.3}
+      SUMMARY_PROVIDER: ${SUMMARY_PROVIDER:-mock}
+      SUMMARY_TIMEOUT_SECONDS: ${SUMMARY_TIMEOUT_SECONDS:-600}
+      SUMMARY_NUM_PREDICT: ${SUMMARY_NUM_PREDICT:-700}
+      SUMMARY_TEMPERATURE: ${SUMMARY_TEMPERATURE:-0.1}
+      SUMMARY_RESPONSE_FORMAT: ${SUMMARY_RESPONSE_FORMAT:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      LMSTUDIO_BASE_URL: ${LMSTUDIO_BASE_URL:-}
+      LMSTUDIO_MODEL: ${LMSTUDIO_MODEL:-}
+      OPENAI_COMPAT_BASE_URL: ${OPENAI_COMPAT_BASE_URL:-}
+      OPENAI_COMPAT_MODEL: ${OPENAI_COMPAT_MODEL:-}
+      OPENAI_COMPAT_RESPONSE_FORMAT: ${OPENAI_COMPAT_RESPONSE_FORMAT:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    volumes:
+      - audio-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    profiles: ["python", "typescript", "typescript-prod"]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres-data:
+  redis-data:
+  ollama-data:
+  audio-data:
+  hf-cache:
+  torch-cache:

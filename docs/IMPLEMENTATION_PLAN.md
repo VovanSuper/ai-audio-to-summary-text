@@ -4,11 +4,11 @@
 
 ## Goal
 
-Build a Dockerized local-first audio upload, transcription, diarization, and summarization application with a Next.js UI and Python processing services.
+Build a Dockerized local-first audio upload, transcription, diarization, and summarization application with a Next.js UI and two compatible runtime paths: Python and TypeScript.
 
 ## Feature Branches
 
-### 1. `feature/repo-scaffold`
+### 1. `codex/dockerized-audio-mvp`
 
 Create the project structure.
 
@@ -16,8 +16,11 @@ Files to create:
 
 ```text
 apps/web
-services/api
-services/worker
+services/api-py
+services/worker-py
+services/api-ts
+services/worker-ts
+packages/shared
 infra
 docs
 docker-compose.yml
@@ -29,7 +32,7 @@ Acceptance criteria:
 
 - `docker compose config` succeeds.
 - README explains how to start local development.
-- API and web containers can start with minimal health endpoints.
+- Python API, TypeScript API, worker, and web containers can start with minimal health endpoints.
 
 ### 2. `feature/backend-core`
 
@@ -276,3 +279,21 @@ docs link/check formatting
 ```
 
 GPU model execution should not be required in default CI. Add a separate local smoke-test script for GPU machines.
+
+## Current Runtime Commands
+
+Mock development:
+
+```powershell
+npm run dev:py
+npm run dev:ts
+```
+
+Real local model execution:
+
+```powershell
+npm run prod:py
+npm run prod:ts
+```
+
+The production TypeScript command runs the TypeScript API with the Python ML worker. This keeps faster-whisper and pyannote in their supported Python ecosystem while still allowing the TypeScript API path to be exercised against real model outputs.

@@ -1,0 +1,25 @@
+{
+  "name": "audioscratch2",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "packages/shared",
+    "services/api-ts",
+    "services/worker-ts"
+  ],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "docker:config": "docker compose config",
+    "dev:py": "docker compose --env-file .env.example --profile python up --build",
+    "dev:ts": "docker compose --env-file .env.example --profile typescript up --build",
+    "models:py": "docker compose --env-file .env --profile python run --rm --no-deps worker-py python -m worker.model_cache",
+    "prod:py": "docker compose --env-file .env --profile python up --build --pull missing",
+    "prod:ts": "docker compose --env-file .env --profile typescript-prod up --build --pull missing",
+    "down:all": "docker compose down --remove-orphans --volumes"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

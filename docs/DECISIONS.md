@@ -109,7 +109,8 @@ Decision: call host Ollama from Docker containers first.
 Reason:
 
 - Ollama is already installed locally.
-- `qwen3.5:35b-a3b` is already downloaded.
+- `qwen3.5:4b` loads reliably on the host while Docker, ASR, and diarization services are running.
+- Larger local Qwen models can exceed currently available system memory during the full production stack.
 - Avoids Docker GPU complexity at the start.
 
 Consequence:
@@ -117,3 +118,17 @@ Consequence:
 - Local development depends on Ollama running on the host.
 - Production deployment can later move Ollama into a service or separate inference host.
 
+## ADR-009: Use Python Worker For Real Production ML In Both Runtime Profiles
+
+Decision: `prod:py` and `prod:ts` both use the Python worker for real faster-whisper, pyannote, FFmpeg, and the selected local LLM provider.
+
+Reason:
+
+- faster-whisper and pyannote are Python-first libraries.
+- Keeping production ML in one worker avoids divergent ASR and diarization behavior.
+- The TypeScript API can still be exercised with real production outputs by sharing the queue and database contract.
+
+Consequence:
+
+- The TypeScript worker remains a mock/development orchestration path.
+- A future all-TypeScript real worker would need a separate supported ASR and diarization backend or a local Python sidecar contract.

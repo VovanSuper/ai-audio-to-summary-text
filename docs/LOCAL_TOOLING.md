@@ -6,7 +6,7 @@ Commands inspected on 2026-04-24:
 
 ```text
 ollama list
-ollama show qwen3.5:35b-a3b
+ollama show qwen3.5:4b
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
 docker --version
 docker compose version
@@ -49,38 +49,64 @@ Use `npm.cmd` from PowerShell until execution policy or shell choice is changed.
 ## Installed Ollama Model
 
 ```text
-name: qwen3.5:35b-a3b
-architecture: qwen35moe
-parameters: 36.0B
-context length: 262144
-embedding length: 2048
+name: qwen3.5:4b
+architecture: qwen35
+parameters: 4.7B
+context length: 32768
+embedding length: 2560
 quantization: Q4_K_M
-size: 23 GB
-capabilities: completion, vision, tools, thinking
+size: 8 GB loaded
+capabilities: completion, tools, thinking
 license: Apache 2.0
 ```
 
 ## LLM Recommendation
 
-Use `qwen3.5:35b-a3b` first for summary quality because it is installed and has a large context window. For a 2 hour transcript, context size is useful, especially when speaker turns and structured output instructions are included.
+Use `qwen3.5:4b` first on this workstation. The larger installed Qwen models need more available system memory than the current host can provide while Docker, ASR, and diarization are running. `qwen3.5:4b` loads successfully through host Ollama and is fast enough for the MVP summary path.
 
 Expected tradeoff:
 
-- quality: strong
-- latency: likely slower on this machine because the model is much larger than 6 GB VRAM
-- memory: should fit in 32 GB RAM, but avoid running several model-heavy processes at once
+- quality: acceptable for concise meeting/audio summaries
+- latency: practical on the RTX 3060 6 GB VRAM plus CPU split
+- memory: fits the active Docker plus ML worker setup more reliably than 27B/35B models
 
-Recommended MVP config:
+Recommended LM Studio config:
 
 ```text
-OLLAMA_BASE_URL=http://host.docker.internal:11434
-OLLAMA_SUMMARY_MODEL=qwen3.5:35b-a3b
+SUMMARY_PROVIDER=lmstudio
+LMSTUDIO_BASE_URL=http://host.docker.internal:1234
+LMSTUDIO_MODEL=google/gemma-4-e4b
 SUMMARY_TIMEOUT_SECONDS=600
-SUMMARY_TEMPERATURE=0.2
-SUMMARY_TOP_P=0.9
+SUMMARY_NUM_PREDICT=2000
+SUMMARY_TEMPERATURE=0.1
+SUMMARY_RESPONSE_FORMAT=
 ```
 
-Benchmark before adding another model. If summaries are too slow, add a smaller summarization model through Ollama and make the model configurable. Keep `qwen3.5:35b-a3b` as the quality profile.
+LM Studio exposes an OpenAI-compatible `/v1/chat/completions` endpoint. Verify the loaded model with `lms ps` and keep the local server running while Docker workers process jobs.
+
+Docker containers cannot connect to an LM Studio server bound only to `127.0.0.1`. Start it with:
+
+```powershell
+lms server start --port 1234 --bind 0.0.0.0
+```
+
+Recommended Ollama config:
+
+```text
+SUMMARY_PROVIDER=ollama
+OLLAMA_HOST=0.0.0.0:11434
+OLLAMA_BASE_URL=http://host.docker.internal:11434
+OLLAMA_MODEL=qwen3.5:4b
+SUMMARY_TIMEOUT_SECONDS=600
+SUMMARY_NUM_PREDICT=2000
+SUMMARY_TEMPERATURE=0.1
+```
+
+`OLLAMA_HOST` is a host-side Ollama setting. Without it, Ollama may listen only on `127.0.0.1:11434`; Docker containers then resolve `host.docker.internal` correctly but receive connection refused from port 11434.
+
+For other OpenAI-compatible servers, use `SUMMARY_PROVIDER=openai-compatible`, `OPENAI_COMPAT_BASE_URL`, and `OPENAI_COMPAT_MODEL`. `LLM_BASE_URL` and `LLM_MODEL` remain generic fallbacks only. LM Studio currently accepts `response_format` values `text` or `json_schema`; leave `SUMMARY_RESPONSE_FORMAT` empty for the LM Studio default.
+
+For Qwen thinking models, the worker sends `/no_think`, `think: false`, and `num_predict` to keep JSON summaries bounded. Benchmark larger models later only after confirming available RAM headroom with the full Docker stack running.
 
 ## ASR Model Recommendation
 
@@ -107,18 +133,17 @@ faster-whisper medium or small
 Initial CUDA settings for RTX 3060 6 GB:
 
 ```text
-ASR_DEVICE=cuda
-ASR_COMPUTE_TYPE=int8_float16
-ASR_BATCH_SIZE=4
+ASR_PROVIDER=faster-whisper
+ASR_DEVICE=auto
+ASR_COMPUTE_TYPE=default
 ASR_BEAM_SIZE=5
 ASR_VAD_FILTER=true
-ASR_WORD_TIMESTAMPS=true
 ```
 
 If CUDA memory fails:
 
 ```text
-ASR_BATCH_SIZE=1
+ASR_DEVICE=cpu
 ASR_COMPUTE_TYPE=int8
 ASR_MODEL=medium
 ```
@@ -128,22 +153,46 @@ ASR_MODEL=medium
 Use:
 
 ```text
-pyannote/speaker-diarization-3.1
+pyannote/speaker-diarization-community-1
 ```
 
 Required environment:
 
 ```text
+DIARIZATION_PROVIDER=pyannote
+DIARIZATION_MODEL=pyannote/speaker-diarization-community-1
+DIARIZATION_DEVICE=auto
+DIARIZATION_MIN_SPEAKERS=2
+DIARIZATION_MAX_SPEAKERS=8
+DIARIZATION_ALIGNMENT_TOLERANCE_SECONDS=0.3
 HF_TOKEN=<token with accepted pyannote model terms>
-DIARIZATION_ENABLED=true
-DIARIZATION_DEVICE=cuda
 ```
+
+The checked-in `.env.prod` enables `DIARIZATION_PROVIDER=pyannote` but keeps `HF_TOKEN` blank so secrets are not stored in the repository. Provide `HF_TOKEN` from the shell, or make a local-only edit before running production jobs. For quick token-free smoke tests, temporarily set `DIARIZATION_PROVIDER=mock`.
 
 If CUDA memory is unstable, run diarization on CPU:
 
 ```text
 DIARIZATION_DEVICE=cpu
 ```
+
+## Runtime Scripts
+
+Development scripts use mock providers:
+
+```powershell
+npm run dev:py
+npm run dev:ts
+```
+
+Production scripts use `.env.prod`:
+
+```powershell
+npm run prod:py
+npm run prod:ts
+```
+
+`prod:py` runs the Python API and Python worker. `prod:ts` runs the TypeScript API and Python worker, so the API implementation can be compared while both production paths use the same real faster-whisper, pyannote, FFmpeg, and selected local LLM processing stack.
 
 ## Docker GPU Notes
 
@@ -180,4 +229,3 @@ Use 3 fixtures:
 - 1 minute
 - 10 minutes
 - 60 minutes
-

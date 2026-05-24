@@ -5,7 +5,7 @@ These references were checked while preparing the project docs on 2026-04-24.
 ## Local Runtime
 
 - Ollama chat API: [https://docs.ollama.com/api/chat](https://docs.ollama.com/api/chat)
-- Ollama `qwen3.5:35b-a3b` model page: [https://www.ollama.com/library/qwen3.5%3A35b-a3b](https://www.ollama.com/library/qwen3.5%3A35b-a3b)
+- Ollama `qwen3.5:4b` model page: [https://www.ollama.com/library/qwen3.5%3A4b](https://www.ollama.com/library/qwen3.5%3A4b)
 
 ## ASR And Diarization
 
@@ -15,6 +15,8 @@ These references were checked while preparing the project docs on 2026-04-24.
 - Hugging Face `Systran/faster-whisper-large-v3`: [https://hf.co/Systran/faster-whisper-large-v3](https://hf.co/Systran/faster-whisper-large-v3)
 - Hugging Face `deepdml/faster-whisper-large-v3-turbo-ct2`: [https://hf.co/deepdml/faster-whisper-large-v3-turbo-ct2](https://hf.co/deepdml/faster-whisper-large-v3-turbo-ct2)
 - pyannote speaker diarization 3.1: [https://huggingface.co/pyannote/speaker-diarization-3.1](https://huggingface.co/pyannote/speaker-diarization-3.1)
+- pyannote Community-1 speaker diarization: [https://huggingface.co/pyannote/speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1)
+- pyannote.audio on PyPI: [https://pypi.org/project/pyannote.audio/](https://pypi.org/project/pyannote.audio/)
 
 ## Next.js
 
@@ -31,4 +33,3 @@ These references were checked while preparing the project docs on 2026-04-24.
 - LangGraph can be used without LangChain and is focused on durable execution, streaming, human-in-the-loop, and stateful workflow orchestration.
 - Ollama exposes `/api/chat` for local chat generation.
 - Next.js Route Handlers are available under the App Router `app` directory and are suitable for custom HTTP handlers, but heavy ML work should stay in backend workers.
-

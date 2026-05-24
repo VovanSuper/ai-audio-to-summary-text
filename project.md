@@ -4,7 +4,7 @@
 
 Build a local-first audio processing service with a Next.js UI. A user uploads an audio file, the system verifies that it is valid audio, checks size and duration limits, transcribes the speech, separates speaker turns where possible, and produces a concise LLM-generated summary.
 
-The first production-quality target is a Docker Compose application that runs on a Windows 11 Pro workstation with Intel Core i9-12900H, 32 GB DDR5 RAM, and NVIDIA RTX 3060 Laptop GPU with 6 GB VRAM. Local Ollama is available and currently has `qwen3.5:35b-a3b` installed.
+The first production-quality target is a Docker Compose application that runs on a Windows 11 Pro workstation with Intel Core i9-12900H, 32 GB DDR5 RAM, and NVIDIA RTX 3060 Laptop GPU with 6 GB VRAM. Local Ollama is available, and the production default is `qwen3.5:4b` because it fits the full local Docker plus ML stack reliably.
 
 ## Primary Recommendation
 
@@ -18,7 +18,7 @@ Use a deterministic service pipeline, not an agent framework, for the MVP.
 - Database: PostgreSQL for jobs, metadata, transcript segments, summaries, audit data, and failure states.
 - ASR: `faster-whisper` with a CTranslate2 Whisper model. Start with `large-v3-turbo` for accuracy/speed balance, then benchmark `medium` or `small` if 6 GB VRAM is tight.
 - Diarization: `pyannote/speaker-diarization-3.1` with a Hugging Face token and accepted model terms.
-- LLM summary: Ollama `/api/chat` with installed `qwen3.5:35b-a3b` for quality. Add a smaller local model later if latency is unacceptable.
+- LLM summary: host Ollama `/api/chat` with `qwen3.5:4b` by default. Keep the model configurable so larger Qwen models can be benchmarked later when memory headroom is available.
 
 ## Should LangChain Or LangGraph Be Used?
 
@@ -152,4 +152,3 @@ Use GitHub flow.
 ## Source Notes
 
 Relevant implementation references are collected in [docs/REFERENCES.md](docs/REFERENCES.md).
-
