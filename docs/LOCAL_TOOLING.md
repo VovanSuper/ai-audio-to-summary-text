@@ -77,7 +77,7 @@ SUMMARY_PROVIDER=lmstudio
 LMSTUDIO_BASE_URL=http://host.docker.internal:1234
 LMSTUDIO_MODEL=google/gemma-4-e4b
 SUMMARY_TIMEOUT_SECONDS=600
-SUMMARY_NUM_PREDICT=2000
+SUMMARY_NUM_PREDICT=900
 SUMMARY_TEMPERATURE=0.1
 SUMMARY_RESPONSE_FORMAT=
 ```
@@ -104,7 +104,7 @@ SUMMARY_TEMPERATURE=0.1
 
 `OLLAMA_HOST` is a host-side Ollama setting. Without it, Ollama may listen only on `127.0.0.1:11434`; Docker containers then resolve `host.docker.internal` correctly but receive connection refused from port 11434.
 
-For other OpenAI-compatible servers, use `SUMMARY_PROVIDER=openai-compatible`, `OPENAI_COMPAT_BASE_URL`, and `OPENAI_COMPAT_MODEL`. `LLM_BASE_URL` and `LLM_MODEL` remain generic fallbacks only. LM Studio currently accepts `response_format` values `text` or `json_schema`; leave `SUMMARY_RESPONSE_FORMAT` empty for the LM Studio default.
+For other OpenAI-compatible servers, use `SUMMARY_PROVIDER=openai-compatible`, `OPENAI_COMPAT_BASE_URL`, and `OPENAI_COMPAT_MODEL`. `LLM_BASE_URL` and `LLM_MODEL` remain generic fallbacks only. The LM Studio adapter defaults to `response_format=json_schema` with a bounded summary schema; set `SUMMARY_RESPONSE_FORMAT=text` only when you need to bypass structured output for a server that does not support schemas.
 
 For Qwen thinking models, the worker sends `/no_think`, `think: false`, and `num_predict` to keep JSON summaries bounded. Benchmark larger models later only after confirming available RAM headroom with the full Docker stack running.
 

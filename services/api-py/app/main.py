@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.db import connect, parse_json
+from app.queue import RedisJobQueue
 
 
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(50 * 1024 * 1024)))
@@ -26,6 +27,7 @@ ACTIVE_JOB_STATUSES = ["queued", "validating", "normalizing", "transcribing", "d
 async def lifespan(api: FastAPI) -> AsyncIterator[None]:
     api.state.db = await connect()
     api.state.redis = redis.from_url(REDIS_URL, decode_responses=True)
+    api.state.job_queue = RedisJobQueue(api.state.redis, QUEUE_NAME)
     (STORAGE_ROOT / "uploads").mkdir(parents=True, exist_ok=True)
     try:
         yield
@@ -127,7 +129,7 @@ async def create_audio_job(file: UploadFile = File(...)) -> dict:
             f"uploads/{job_id}.bin",
         )
 
-    await app.state.redis.lpush(QUEUE_NAME, str(job_id))
+    await app.state.job_queue.enqueue(str(job_id))
     log("job.queued", job_id=str(job_id), filename=safe_display_filename(file.filename), size_bytes=size, queue=QUEUE_NAME)
 
     return job_created_payload(job_id, row["created_at"])
@@ -225,7 +227,7 @@ async def delete_audio_job(job_id: uuid.UUID) -> dict:
             )
         if result == "UPDATE 0":
             return error_response("JOB_STATE_CHANGED", "Job state changed before it could be cancelled.", 409)
-        await app.state.redis.lrem(QUEUE_NAME, 0, str(job_id))
+        await app.state.job_queue.remove(str(job_id))
         log("job.cancelled", job_id=str(job_id))
         return {"job_id": str(job_id), "status": "cancelled"}
     if row["status"] in {"completed", "rejected", "failed"}:

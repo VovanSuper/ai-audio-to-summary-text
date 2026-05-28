@@ -160,7 +160,10 @@ async def test_openai_compatible_summary_uses_lm_studio_chat_completions(monkeyp
     assert calls["url"] == "http://lmstudio:1234/v1/chat/completions"
     assert calls["json"]["model"] == "lmstudio-model"
     assert calls["json"]["max_tokens"] == 2000
-    assert calls["json"]["response_format"] == {"type": "text"}
+    response_format = calls["json"]["response_format"]
+    assert response_format["type"] == "json_schema"
+    assert response_format["json_schema"]["name"] == "audio_summary"
+    assert response_format["json_schema"]["schema"]["properties"]["key_points"]["maxItems"] == 8
     assert summary["title"] == "T"
 
 
