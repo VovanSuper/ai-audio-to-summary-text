@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 import { pipeline } from "node:stream/promises";
 import { createClient } from "redis";
 import { ensureSchema, pool } from "./db.js";
+import { RedisJobQueue } from "./queue.js";
 
 const maxUploadBytes = Number(process.env.MAX_UPLOAD_BYTES ?? 50 * 1024 * 1024);
 const storageRoot = process.env.STORAGE_ROOT ?? "/data";
@@ -50,6 +51,7 @@ export async function buildServer() {
 
   const redis = createClient({ url: redisUrl });
   await redis.connect();
+  const jobQueue = new RedisJobQueue(redis, queueName);
 
   const app = Fastify({ logger: true, bodyLimit: maxUploadBytes + 1024 * 1024 });
   await app.register(cors, { origin: true });
@@ -105,7 +107,7 @@ export async function buildServer() {
       `,
       [jobId, safeDisplayFilename(part.filename), part.mimetype, size, `uploads/${jobId}.bin`]
     );
-    await redis.lPush(queueName, jobId);
+    await jobQueue.enqueue(jobId);
     request.log.info(
       { event: "job.queued", job_id: jobId, filename: safeDisplayFilename(part.filename), size_bytes: size, queue: queueName },
       "Audio job queued"
@@ -213,7 +215,7 @@ export async function buildServer() {
         const conflict = error("JOB_STATE_CHANGED", "Job state changed before it could be cancelled.", 409);
         return reply.status(conflict.statusCode).send(conflict.body);
       }
-      await redis.lRem(queueName, 0, jobId);
+      await jobQueue.remove(jobId);
       request.log.info({ event: "job.cancelled", job_id: jobId }, "Job cancelled by user");
       return { job_id: jobId, status: "cancelled" };
     }

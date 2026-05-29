@@ -112,7 +112,13 @@ describe("pipeline", () => {
     expect(calls[0].url).toBe("http://lmstudio:1234/v1/chat/completions");
     expect(calls[0].body.model).toBe("lmstudio-model");
     expect(calls[0].body.max_tokens).toBe(2000);
-    expect(calls[0].body.response_format).toEqual({ type: "text" });
+    const responseFormat = calls[0].body.response_format as {
+      type: string;
+      json_schema: { name: string; schema: { properties: { key_points: { maxItems: number } } } };
+    };
+    expect(responseFormat.type).toBe("json_schema");
+    expect(responseFormat.json_schema.name).toBe("audio_summary");
+    expect(responseFormat.json_schema.schema.properties.key_points.maxItems).toBe(8);
     expect(summary.title).toBe("T");
   });
 

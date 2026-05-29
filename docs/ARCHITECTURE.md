@@ -36,6 +36,7 @@ PostgreSQL
 
 Redis
   - background job queue
+  - delivery signal only; PostgreSQL remains the source of truth for job state, worker lease ownership, attempts, and stale recovery
   - short-lived progress messages
 
 Storage
@@ -66,6 +67,8 @@ docker compose --profile typescript up --build
 ```
 
 Both profiles expose the active API on `localhost:8000`. Run one runtime profile at a time.
+
+Redis intentionally bridges the API and worker profiles through the shared `audio-jobs` list. API services only enqueue or remove job IDs through queue helpers; workers atomically claim queued rows in PostgreSQL before processing. If a worker dies mid-stage, only jobs with stale `heartbeat_at` values older than `JOB_STALE_AFTER_SECONDS` are returned to the queue, which avoids duplicate requeues during normal startup.
 
 NPM scripts:
 
