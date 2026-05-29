@@ -1,0 +1,272 @@
+{
+  "D:\\AudioScratch2\\package.json": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "c0d23a5dcba0af2520960df61dd9d276",
+    "semantic_hash": "c0d23a5dcba0af2520960df61dd9d276"
+  },
+  "D:\\AudioScratch2\\.vscode\\settings.json": {
+    "mtime": 1779647177.2885296,
+    "ast_hash": "3e57c63a2aad94bf341588b4d0ed06cf",
+    "semantic_hash": "3e57c63a2aad94bf341588b4d0ed06cf"
+  },
+  "D:\\AudioScratch2\\apps\\web\\next-env.d.ts": {
+    "mtime": 1779647177.2895293,
+    "ast_hash": "6f7279e2e1f58cd761ed7bb7a3355a8e",
+    "semantic_hash": "6f7279e2e1f58cd761ed7bb7a3355a8e"
+  },
+  "D:\\AudioScratch2\\apps\\web\\next.config.ts": {
+    "mtime": 1779647177.2895293,
+    "ast_hash": "7e2ae93065fa110ed90f21917c463514",
+    "semantic_hash": "7e2ae93065fa110ed90f21917c463514"
+  },
+  "D:\\AudioScratch2\\apps\\web\\package.json": {
+    "mtime": 1779647177.2905297,
+    "ast_hash": "712e6f6ba9101e660687735341f149dc",
+    "semantic_hash": "712e6f6ba9101e660687735341f149dc"
+  },
+  "D:\\AudioScratch2\\apps\\web\\postcss.config.mjs": {
+    "mtime": 1779647177.2905297,
+    "ast_hash": "52dc80057b135a55ec84ffb70c32abe4",
+    "semantic_hash": "52dc80057b135a55ec84ffb70c32abe4"
+  },
+  "D:\\AudioScratch2\\apps\\web\\tailwind.config.ts": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "22672ed4df8ec4448d6767853dcdaf97",
+    "semantic_hash": "22672ed4df8ec4448d6767853dcdaf97"
+  },
+  "D:\\AudioScratch2\\apps\\web\\tsconfig.json": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "b8c50dd447f46f2cdd90f68e2c24220b",
+    "semantic_hash": "b8c50dd447f46f2cdd90f68e2c24220b"
+  },
+  "D:\\AudioScratch2\\apps\\web\\src\\app\\layout.tsx": {
+    "mtime": 1779647177.2915285,
+    "ast_hash": "cb0110c0cf837a2af9d162b1c076fbaf",
+    "semantic_hash": "cb0110c0cf837a2af9d162b1c076fbaf"
+  },
+  "D:\\AudioScratch2\\apps\\web\\src\\app\\page.tsx": {
+    "mtime": 1779647177.2915285,
+    "ast_hash": "e8628b7174fb3cb4a0c0a60fef8d9fea",
+    "semantic_hash": "e8628b7174fb3cb4a0c0a60fef8d9fea"
+  },
+  "D:\\AudioScratch2\\apps\\web\\src\\components\\audio-job-client.tsx": {
+    "mtime": 1779647177.2922525,
+    "ast_hash": "14b9f61750ffec3ab3e0cdd60c69e74d",
+    "semantic_hash": "14b9f61750ffec3ab3e0cdd60c69e74d"
+  },
+  "D:\\AudioScratch2\\apps\\web\\src\\components\\ui\\button.tsx": {
+    "mtime": 1779647177.2925558,
+    "ast_hash": "e258d5352f559277d7cc6ffe3acd7ea4",
+    "semantic_hash": "e258d5352f559277d7cc6ffe3acd7ea4"
+  },
+  "D:\\AudioScratch2\\apps\\web\\src\\components\\ui\\card.tsx": {
+    "mtime": 1779647177.2925558,
+    "ast_hash": "6bf09145b76d915a134b18a9c996e2d8",
+    "semantic_hash": "6bf09145b76d915a134b18a9c996e2d8"
+  },
+  "D:\\AudioScratch2\\apps\\web\\src\\components\\ui\\input.tsx": {
+    "mtime": 1779647177.2925558,
+    "ast_hash": "8023af34df403ecd58a755dcf5cbe50c",
+    "semantic_hash": "8023af34df403ecd58a755dcf5cbe50c"
+  },
+  "D:\\AudioScratch2\\apps\\web\\src\\components\\ui\\progress.tsx": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "7a2f76bf8f6f3dea6ddd39fc9b3bfb8f",
+    "semantic_hash": "7a2f76bf8f6f3dea6ddd39fc9b3bfb8f"
+  },
+  "D:\\AudioScratch2\\packages\\shared\\package.json": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "cde9fe84c5f9155e79f7bd6b2fc47ccf",
+    "semantic_hash": "cde9fe84c5f9155e79f7bd6b2fc47ccf"
+  },
+  "D:\\AudioScratch2\\packages\\shared\\tsconfig.json": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "a8e7ed44476fce0aeb9969ab076ad292",
+    "semantic_hash": "a8e7ed44476fce0aeb9969ab076ad292"
+  },
+  "D:\\AudioScratch2\\packages\\shared\\src\\contracts.ts": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "1084d1cade8608d25f29307d9019fb0a",
+    "semantic_hash": "1084d1cade8608d25f29307d9019fb0a"
+  },
+  "D:\\AudioScratch2\\services\\api-py\\app\\db.py": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "7c5eb60c7f78ac243173682e132c0ca0",
+    "semantic_hash": "7c5eb60c7f78ac243173682e132c0ca0"
+  },
+  "D:\\AudioScratch2\\services\\api-py\\app\\main.py": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "b0cf5b1ca8d162add99a2cdbb639192f",
+    "semantic_hash": "b0cf5b1ca8d162add99a2cdbb639192f"
+  },
+  "D:\\AudioScratch2\\services\\api-py\\tests\\test_contracts.py": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "5b8c38c930d58680a9485349ca44602d",
+    "semantic_hash": "5b8c38c930d58680a9485349ca44602d"
+  },
+  "D:\\AudioScratch2\\services\\api-ts\\package.json": {
+    "mtime": 1779647177.3024237,
+    "ast_hash": "eef9034d391f8a5a661c6feeaf15e3d5",
+    "semantic_hash": "eef9034d391f8a5a661c6feeaf15e3d5"
+  },
+  "D:\\AudioScratch2\\services\\api-ts\\tsconfig.json": {
+    "mtime": 1779647177.3024237,
+    "ast_hash": "eb8b343c56553b909be9785aaee06ac2",
+    "semantic_hash": "eb8b343c56553b909be9785aaee06ac2"
+  },
+  "D:\\AudioScratch2\\services\\api-ts\\vitest.config.ts": {
+    "mtime": 1779647177.3024237,
+    "ast_hash": "0e0c44b731af0376886b6b8f1bf7f7d9",
+    "semantic_hash": "0e0c44b731af0376886b6b8f1bf7f7d9"
+  },
+  "D:\\AudioScratch2\\services\\api-ts\\src\\db.ts": {
+    "mtime": 1779647177.3024237,
+    "ast_hash": "efe9a657c779a672e4f80244c9a11b18",
+    "semantic_hash": "efe9a657c779a672e4f80244c9a11b18"
+  },
+  "D:\\AudioScratch2\\services\\api-ts\\src\\server.ts": {
+    "mtime": 1779647177.3024237,
+    "ast_hash": "aed38dfb236ef4ee5d066ef2ad7d0e29",
+    "semantic_hash": "aed38dfb236ef4ee5d066ef2ad7d0e29"
+  },
+  "D:\\AudioScratch2\\services\\api-ts\\test\\media.test.ts": {
+    "mtime": 1779647177.3024237,
+    "ast_hash": "224c4e53a5eceb6c1fdd55488377c129",
+    "semantic_hash": "224c4e53a5eceb6c1fdd55488377c129"
+  },
+  "D:\\AudioScratch2\\services\\worker-py\\tests\\test_model_cache.py": {
+    "mtime": 1779647177.3024237,
+    "ast_hash": "9643265e48f5fc05ebc1c20ebfdf637c",
+    "semantic_hash": "9643265e48f5fc05ebc1c20ebfdf637c"
+  },
+  "D:\\AudioScratch2\\services\\worker-py\\tests\\test_pipeline.py": {
+    "mtime": 1779895640.8924267,
+    "ast_hash": "77961826ddeb42f2fac7db4ce1612a4e",
+    "semantic_hash": "77961826ddeb42f2fac7db4ce1612a4e"
+  },
+  "D:\\AudioScratch2\\services\\worker-py\\worker\\main.py": {
+    "mtime": 1779647177.3024237,
+    "ast_hash": "0a84153de7482554577fddf07f7d7d70",
+    "semantic_hash": "0a84153de7482554577fddf07f7d7d70"
+  },
+  "D:\\AudioScratch2\\services\\worker-py\\worker\\model_cache.py": {
+    "mtime": 1779647177.3024237,
+    "ast_hash": "d481bbff04a58aa80803e93f4899b40b",
+    "semantic_hash": "d481bbff04a58aa80803e93f4899b40b"
+  },
+  "D:\\AudioScratch2\\services\\worker-py\\worker\\pipeline.py": {
+    "mtime": 1779895978.481897,
+    "ast_hash": "5d4af04d83804f7149216877f932be3b",
+    "semantic_hash": "5d4af04d83804f7149216877f932be3b"
+  },
+  "D:\\AudioScratch2\\services\\worker-ts\\package.json": {
+    "mtime": 1779647177.3065739,
+    "ast_hash": "ee57055e6a7fd0cb3e570461b8d6e105",
+    "semantic_hash": "ee57055e6a7fd0cb3e570461b8d6e105"
+  },
+  "D:\\AudioScratch2\\services\\worker-ts\\tsconfig.json": {
+    "mtime": 1779647177.308367,
+    "ast_hash": "eb8b343c56553b909be9785aaee06ac2",
+    "semantic_hash": "eb8b343c56553b909be9785aaee06ac2"
+  },
+  "D:\\AudioScratch2\\services\\worker-ts\\vitest.config.ts": {
+    "mtime": 1779647177.3089266,
+    "ast_hash": "0e0c44b731af0376886b6b8f1bf7f7d9",
+    "semantic_hash": "0e0c44b731af0376886b6b8f1bf7f7d9"
+  },
+  "D:\\AudioScratch2\\services\\worker-ts\\src\\db.ts": {
+    "mtime": 1779647177.3065739,
+    "ast_hash": "efe9a657c779a672e4f80244c9a11b18",
+    "semantic_hash": "efe9a657c779a672e4f80244c9a11b18"
+  },
+  "D:\\AudioScratch2\\services\\worker-ts\\src\\main.ts": {
+    "mtime": 1779647177.3073394,
+    "ast_hash": "49f00c3ff654073daa0787bb9fc6444f",
+    "semantic_hash": "49f00c3ff654073daa0787bb9fc6444f"
+  },
+  "D:\\AudioScratch2\\services\\worker-ts\\src\\pipeline.ts": {
+    "mtime": 1779900098.9498677,
+    "ast_hash": "5628a747004d6be538b72d2c6e4dd537",
+    "semantic_hash": "5628a747004d6be538b72d2c6e4dd537"
+  },
+  "D:\\AudioScratch2\\services\\worker-ts\\test\\pipeline.test.ts": {
+    "mtime": 1779896891.880763,
+    "ast_hash": "e2b949e75a4b16ed460c33d1592f4c53",
+    "semantic_hash": "e2b949e75a4b16ed460c33d1592f4c53"
+  },
+  "D:\\AudioScratch2\\docker-compose.yml": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "744e3025a3d2f376701fbf40bcd9629e",
+    "semantic_hash": "744e3025a3d2f376701fbf40bcd9629e"
+  },
+  "D:\\AudioScratch2\\PLAN.md": {
+    "mtime": 1779647177.2885296,
+    "ast_hash": "82900ed340bc1b9df6ef615ad78ebab3",
+    "semantic_hash": "82900ed340bc1b9df6ef615ad78ebab3"
+  },
+  "D:\\AudioScratch2\\project-ini-desc.md": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "3f8cd0049a0c8b6f7fe964587909944d",
+    "semantic_hash": "3f8cd0049a0c8b6f7fe964587909944d"
+  },
+  "D:\\AudioScratch2\\project.md": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "69beda8ef43eeed44bfbb154ec72cafa",
+    "semantic_hash": "69beda8ef43eeed44bfbb154ec72cafa"
+  },
+  "D:\\AudioScratch2\\README.md": {
+    "mtime": 1779647177.2895293,
+    "ast_hash": "872b55abc60ea5ebb122ffa05c95eb3a",
+    "semantic_hash": "872b55abc60ea5ebb122ffa05c95eb3a"
+  },
+  "D:\\AudioScratch2\\docs\\API.md": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "cedb126ff0007153f30e0a780a9e6c66",
+    "semantic_hash": "cedb126ff0007153f30e0a780a9e6c66"
+  },
+  "D:\\AudioScratch2\\docs\\ARCHITECTURE.md": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "99252ed211192c175ef8ae7bf1b58881",
+    "semantic_hash": "99252ed211192c175ef8ae7bf1b58881"
+  },
+  "D:\\AudioScratch2\\docs\\DECISIONS.md": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "c78085fe84fab9dad4dc0b0876dc50c4",
+    "semantic_hash": "c78085fe84fab9dad4dc0b0876dc50c4"
+  },
+  "D:\\AudioScratch2\\docs\\IMPLEMENTATION_PLAN.md": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "cfae9fd1b03f7954d211eceaadb5bac4",
+    "semantic_hash": "cfae9fd1b03f7954d211eceaadb5bac4"
+  },
+  "D:\\AudioScratch2\\docs\\LOCAL_TOOLING.md": {
+    "mtime": 1779896620.2350094,
+    "ast_hash": "de7b99ae4d37c6edbbd5d385fd28dde9",
+    "semantic_hash": "de7b99ae4d37c6edbbd5d385fd28dde9"
+  },
+  "D:\\AudioScratch2\\docs\\REFERENCES.md": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "ab75d48d34dc9b6b2dad69b756f46645",
+    "semantic_hash": "ab75d48d34dc9b6b2dad69b756f46645"
+  },
+  "D:\\AudioScratch2\\docs\\superpowers\\plans\\2026-05-08-dual-runtime-audio-pipeline.md": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "609d5f9330cdc6e0027732c21785a688",
+    "semantic_hash": "609d5f9330cdc6e0027732c21785a688"
+  },
+  "D:\\AudioScratch2\\docs\\superpowers\\specs\\2026-05-08-dual-runtime-audio-pipeline-design.md": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "cb64638d5d506c070ee48246cc1f23f4",
+    "semantic_hash": "cb64638d5d506c070ee48246cc1f23f4"
+  },
+  "D:\\AudioScratch2\\services\\api-py\\requirements.txt": {
+    "mtime": 1779647177.2935922,
+    "ast_hash": "94ada526da4c21a9bdf93aedab8fb49c",
+    "semantic_hash": "94ada526da4c21a9bdf93aedab8fb49c"
+  },
+  "D:\\AudioScratch2\\services\\worker-py\\requirements.txt": {
+    "mtime": 1779647177.3024237,
+    "ast_hash": "974759383fde176617446ba285eb5cee",
+    "semantic_hash": "974759383fde176617446ba285eb5cee"
+  }
+}
