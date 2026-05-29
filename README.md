@@ -41,6 +41,7 @@ PowerShell script execution currently blocks `npm.ps1`. Use `npm.cmd` in PowerSh
 - TypeScript runtime: Fastify API plus Node.js 24 worker for the all-TypeScript orchestration path.
 - Database: PostgreSQL.
 - Queue: Redis list `audio-jobs`, shared by both runtimes.
+- Job recovery: PostgreSQL is the source of truth; Redis only delivers job IDs. Workers claim queued jobs atomically, refresh `heartbeat_at` while processing, and requeue only stale active jobs.
 - Storage: Docker volume for MVP; MinIO later if object storage semantics are needed.
 - Audio validation: file signature sniffing plus FFmpeg `ffprobe`.
 - Audio conversion: FFmpeg.
@@ -57,6 +58,8 @@ PowerShell script execution currently blocks `npm.ps1`. Use `npm.cmd` in PowerSh
 - [docs/LOCAL_TOOLING.md](docs/LOCAL_TOOLING.md): local machine inventory and recommended model/tool settings.
 - [docs/DECISIONS.md](docs/DECISIONS.md): initial architecture decisions and tradeoffs.
 - [docs/REFERENCES.md](docs/REFERENCES.md): external implementation references.
+
+When using graphify on this repository, scalar package manifest keys such as `name`, `private`, and `workspaces` may appear as weakly-connected nodes. Treat those as manifest structure artifacts, not runtime architecture gaps.
 
 ## Expected Runtime Shape
 
