@@ -161,7 +161,7 @@ async def openai_compatible_summary(transcript: list[dict[str, Any]]) -> dict[st
     is_lmstudio = summary_provider in {"lmstudio", "lm-studio"}
     if is_lmstudio:
         base_url = first_env("LMSTUDIO_BASE_URL", "OPENAI_COMPAT_BASE_URL", "LLM_BASE_URL", default="http://host.docker.internal:1234").rstrip("/")
-        model = first_env("LMSTUDIO_MODEL", "OPENAI_COMPAT_MODEL", "LLM_MODEL", default="google/gemma-4-e4b")
+        model = first_env("LMSTUDIO_MODEL", "OPENAI_COMPAT_MODEL", "LLM_MODEL", default="lmstudio-community/gemma-2-9b-it")
     else:
         base_url = first_env("OPENAI_COMPAT_BASE_URL", "LLM_BASE_URL", default="http://host.docker.internal:1234").rstrip("/")
         model = first_env("OPENAI_COMPAT_MODEL", "LLM_MODEL", default="local-model")

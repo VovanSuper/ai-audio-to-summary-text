@@ -230,7 +230,7 @@ node_modules/
 /coverage
 
 # Next.js Build Output
-/.next/
+.next/
 /out/
 
 # Production Build

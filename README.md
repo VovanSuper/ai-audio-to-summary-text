@@ -102,6 +102,12 @@ npm run dev:ts   # TypeScript API + TypeScript worker
 
 Open `http://localhost:3000`; the UI calls the active API on `http://localhost:8000`. The dev scripts use `.env.example`, which keeps ASR, diarization, and summary providers on mock mode so containers start without any model downloads.
 
+To also bring up the database/queue admin tools (pgAdmin on `http://127.0.0.1:5050`, RedisInsight on `http://127.0.0.1:5540`):
+
+```powershell
+docker compose --profile python --profile dev-tools up
+```
+
 ### Production with real local models
 
 ```powershell
@@ -111,7 +117,7 @@ npm run prod:ts   # TypeScript API + Python ML worker
 
 Both production scripts use `.env`. `prod:ts` intentionally runs the TypeScript API against the Python worker, because faster-whisper and pyannote are the supported real local ML path; the all-TypeScript worker stays a mock orchestration path. Before running them:
 
-- start the LM Studio server on port `1234` with `google/gemma-4-e4b`; for Docker access use `lms server start --port 1234 --bind 0.0.0.0`.
+- start the LM Studio server on port `1234` with a model you have loaded (default in `.env.example` is `lmstudio-community/gemma-2-9b-it`); for Docker access use `lms server start --port 1234 --bind 0.0.0.0`.
 - for host Ollama, set the user environment variable `OLLAMA_HOST=0.0.0.0:11434` and restart Ollama so Docker can reach it.
 - `.env` uses `DIARIZATION_PROVIDER=pyannote`; provide an `HF_TOKEN` with the pyannote model terms accepted. For token-free smoke tests, temporarily set `DIARIZATION_PROVIDER=mock`.
 - keep enough free disk for the faster-whisper, pyannote, and PyTorch model caches.

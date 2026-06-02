@@ -160,7 +160,7 @@ export async function openAICompatibleSummary(transcript: TranscriptSegment[]) {
     : firstEnv(["OPENAI_COMPAT_BASE_URL", "LLM_BASE_URL"], "http://host.docker.internal:1234")
   ).replace(/\/$/, "");
   const model = isLmStudio
-    ? firstEnv(["LMSTUDIO_MODEL", "OPENAI_COMPAT_MODEL", "LLM_MODEL"], "google/gemma-4-e4b")
+    ? firstEnv(["LMSTUDIO_MODEL", "OPENAI_COMPAT_MODEL", "LLM_MODEL"], "lmstudio-community/gemma-2-9b-it")
     : firstEnv(["OPENAI_COMPAT_MODEL", "LLM_MODEL"], "local-model");
   const timeoutSeconds = Number(process.env.SUMMARY_TIMEOUT_SECONDS ?? "600");
   const numPredict = Number(process.env.SUMMARY_NUM_PREDICT ?? "2000");

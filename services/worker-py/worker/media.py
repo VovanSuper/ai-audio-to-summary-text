@@ -30,7 +30,12 @@ async def run_json_command(args: list[str], timeout: float = 120) -> dict[str, A
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
-    stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=timeout)
+    try:
+        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=timeout)
+    except asyncio.TimeoutError:
+        process.kill()
+        await process.wait()
+        raise RuntimeError(f"Command timed out after {timeout:.0f}s: {' '.join(args[:3])}")
     if process.returncode != 0:
         raise RuntimeError(stderr.decode("utf-8", errors="replace"))
     return json.loads(stdout.decode("utf-8"))
@@ -72,7 +77,13 @@ async def normalize_audio(input_path: Path, output_path: Path, duration_seconds:
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
-    _, stderr = await asyncio.wait_for(process.communicate(), timeout=timeout)
+    try:
+        _, stderr = await asyncio.wait_for(process.communicate(), timeout=timeout)
+    except asyncio.TimeoutError:
+        process.kill()
+        await process.wait()
+        output_path.unlink(missing_ok=True)
+        raise RuntimeError(f"ffmpeg normalize timed out after {timeout:.0f}s")
     if process.returncode != 0:
         raise RuntimeError(stderr.decode("utf-8", errors="replace"))
 

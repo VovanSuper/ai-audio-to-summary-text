@@ -7,14 +7,32 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { pipeline } from "node:stream/promises";
 import { createClient } from "redis";
+import { activeJobStatuses, percentByStatus } from "@audioscratch/shared/src/contracts.js";
 import { ensureSchema, pool } from "./db.js";
 import { RedisJobQueue } from "./queue.js";
+import { SlidingWindowRateLimiter } from "./rate-limit.js";
 
-const maxUploadBytes = Number(process.env.MAX_UPLOAD_BYTES ?? 50 * 1024 * 1024);
+const maxUploadBytesRaw = process.env.MAX_UPLOAD_BYTES ?? "52428800";
+const parsedMaxUpload = Number.parseInt(maxUploadBytesRaw, 10);
+const maxUploadBytes = Number.isFinite(parsedMaxUpload) && parsedMaxUpload > 0 ? parsedMaxUpload : 50 * 1024 * 1024;
 const storageRoot = process.env.STORAGE_ROOT ?? "/data";
 const queueName = process.env.QUEUE_NAME ?? "audio-jobs";
 const redisUrl = process.env.REDIS_URL ?? "redis://localhost:6379/0";
-const activeJobStatuses = ["queued", "validating", "normalizing", "transcribing", "diarizing", "aligning", "summarizing"];
+const allowedOrigins = (process.env.API_ALLOWED_ORIGINS ?? "http://localhost:3000,http://127.0.0.1:3000")
+  .split(",")
+  .map((o) => o.trim())
+  .filter((o) => o.length > 0);
+
+const uploadRateLimitMax = Math.max(1, Number.parseInt(process.env.UPLOAD_RATE_LIMIT_MAX ?? "5", 10) || 5);
+const uploadRateLimitWindowSeconds = Math.max(1, Number.parseInt(process.env.UPLOAD_RATE_LIMIT_WINDOW_SECONDS ?? "60", 10) || 60);
+const uploadRateLimiter = new SlidingWindowRateLimiter({
+  max: uploadRateLimitMax,
+  windowMs: uploadRateLimitWindowSeconds * 1000
+});
+
+function enforceUploadRateLimit(): { limited: boolean; retryAfter: number } {
+  return uploadRateLimiter.check();
+}
 
 function error(code: string, message: string, statusCode: number, details: Record<string, unknown> = {}) {
   return { statusCode, body: { error: { code, message, details } } };
@@ -54,17 +72,53 @@ export async function buildServer() {
   const jobQueue = new RedisJobQueue(redis, queueName);
 
   const app = Fastify({ logger: true, bodyLimit: maxUploadBytes + 1024 * 1024 });
-  await app.register(cors, { origin: true });
+  await app.register(cors, { origin: allowedOrigins, methods: ["GET", "POST", "DELETE", "OPTIONS"] });
   await app.register(multipart, { limits: { fileSize: maxUploadBytes, files: 1 } });
+
+  app.addHook("onRequest", async (request, reply) => {
+    const requestId = (request.headers["x-request-id"] as string | undefined) ?? randomUUID();
+    reply.header("x-request-id", requestId);
+  });
+
+  app.setErrorHandler((err: Error & { statusCode?: number; code?: string }, _request, reply) => {
+    reply.log.error({ event: "request.error", message: err.message, code: err.code }, "Request failed");
+    const statusCode = err.statusCode ?? 500;
+    return reply.status(statusCode).send({
+      error: {
+        code: err.code ?? "INTERNAL_ERROR",
+        message: statusCode >= 500 ? "Internal server error" : err.message
+      }
+    });
+  });
 
   app.addHook("onClose", async () => {
     await redis.quit();
     await pool.end();
   });
 
-  app.get("/healthz", async () => ({ ok: true, runtime: "typescript" }));
+  app.get("/healthz", async (_request, reply) => {
+    try {
+      await pool.query("select 1");
+      const ping = await redis.ping();
+      if (ping !== "PONG") throw new Error("Redis ping failed");
+      return { ok: true, runtime: "typescript" };
+    } catch (err) {
+      reply.log.error({ event: "healthz.failed", message: (err as Error).message }, "healthz failed");
+      return reply.status(503).send({ ok: false, runtime: "typescript", error: (err as Error).message });
+    }
+  });
 
   app.post("/v1/audio-jobs", async (request, reply) => {
+    const rateCheck = enforceUploadRateLimit();
+    if (rateCheck.limited) {
+      reply.header("retry-after", rateCheck.retryAfter);
+      const result = error("RATE_LIMITED", `Too many uploads; limit is ${uploadRateLimitMax} per ${uploadRateLimitWindowSeconds}s.`, 429, {
+        retry_after_seconds: rateCheck.retryAfter,
+        limit: uploadRateLimitMax,
+        window_seconds: uploadRateLimitWindowSeconds
+      });
+      return reply.status(result.statusCode).send(result.body);
+    }
     const part = await request.file();
     if (!part) {
       request.log.warn({ event: "upload.missing_file" }, "Upload rejected: missing file");
@@ -99,21 +153,38 @@ export async function buildServer() {
       return reply.status(result.statusCode).send(result.body);
     }
 
-    const inserted = await pool.query(
-      `
-      insert into jobs (id, status, original_filename, content_type_reported, size_bytes, storage_key)
-      values ($1, 'queued', $2, $3, $4, $5)
-      returning created_at
-      `,
-      [jobId, safeDisplayFilename(part.filename), part.mimetype, size, `uploads/${jobId}.bin`]
-    );
-    await jobQueue.enqueue(jobId);
+    let insertedRow: { created_at: Date } | null = null;
+    try {
+      const inserted = await pool.query(
+        `
+        insert into jobs (id, status, original_filename, content_type_reported, size_bytes, storage_key)
+        values ($1, 'queued', $2, $3, $4, $5)
+        returning created_at
+        `,
+        [jobId, safeDisplayFilename(part.filename), part.mimetype, size, `uploads/${jobId}.bin`]
+      );
+      insertedRow = inserted.rows[0] as { created_at: Date };
+    } catch (err) {
+      await rm(uploadPath, { force: true });
+      request.log.error({ event: "upload.db_insert_failed", job_id: jobId, message: (err as Error).message }, "DB insert failed");
+      return reply.status(500).send(error("DB_ERROR", "Failed to record audio job.", 500).body);
+    }
+
+    try {
+      await jobQueue.enqueue(jobId);
+    } catch (err) {
+      await pool.query("delete from jobs where id = $1", [jobId]);
+      await rm(uploadPath, { force: true });
+      request.log.error({ event: "upload.queue_failed", job_id: jobId, message: (err as Error).message }, "Queue enqueue failed");
+      return reply.status(503).send(error("QUEUE_ERROR", "Failed to enqueue audio job.", 503).body);
+    }
+
     request.log.info(
       { event: "job.queued", job_id: jobId, filename: safeDisplayFilename(part.filename), size_bytes: size, queue: queueName },
       "Audio job queued"
     );
 
-    return reply.status(202).send(jobCreatedPayload(jobId, inserted.rows[0].created_at));
+    return reply.status(202).send(jobCreatedPayload(jobId, insertedRow.created_at));
   });
 
   app.get("/v1/audio-jobs/latest-active", async (request, reply) => {
@@ -142,25 +213,12 @@ export async function buildServer() {
       const notFound = error("JOB_NOT_FOUND", "Job was not found.", 404);
       return reply.status(notFound.statusCode).send(notFound.body);
     }
-    const percentByStatus: Record<string, number> = {
-      queued: 5,
-      validating: 10,
-      normalizing: 25,
-      transcribing: 45,
-      diarizing: 60,
-      aligning: 70,
-      summarizing: 85,
-      completed: 100,
-      rejected: 100,
-      failed: 100,
-      cancelled: 100
-    };
     return {
       job_id: row.id,
       status: row.status,
       progress: {
         stage: row.status,
-        percent: row.progress_percent ?? percentByStatus[row.status] ?? 0,
+        percent: row.progress_percent ?? percentByStatus[row.status as keyof typeof percentByStatus] ?? 0,
         message: row.status_message ?? String(row.status).replaceAll("_", " ")
       },
       file: {
@@ -205,7 +263,7 @@ export async function buildServer() {
       const notFound = error("JOB_NOT_FOUND", "Job was not found.", 404);
       return reply.status(notFound.statusCode).send(notFound.body);
     }
-    const cancellable = new Set(["queued", "validating", "normalizing", "transcribing", "diarizing", "aligning", "summarizing"]);
+    const cancellable = new Set([...activeJobStatuses]);
     if (cancellable.has(row.status)) {
       const cancelled = await pool.query(
         "update jobs set status = 'cancelled', status_message = 'Cancelled by user', progress_percent = 100, updated_at = now() where id = $1 and status = any($2::text[])",
@@ -222,12 +280,16 @@ export async function buildServer() {
     if (row.status === "completed" || row.status === "rejected" || row.status === "failed") {
       await pool.query("delete from jobs where id = $1", [jobId]);
       for (const storageKey of artifactStorageKeys(row)) {
-        await rm(join(storageRoot, storageKey), { force: true });
+        try {
+          await rm(join(storageRoot, storageKey), { force: true });
+        } catch (err) {
+          request.log.warn({ event: "delete.file_remove_failed", job_id: jobId, storage_key: storageKey, message: (err as Error).message }, "Failed to remove storage key");
+        }
       }
       request.log.info({ event: "job.deleted", job_id: jobId }, "Job deleted");
       return { job_id: jobId, status: "deleted" };
     }
-    const conflict = error("JOB_NOT_FOUND", "Cannot cancel or delete job in current state.", 409);
+    const conflict = error("JOB_NOT_CANCELLABLE", "Cannot cancel or delete job in current state.", 409);
     return reply.status(conflict.statusCode).send(conflict.body);
   });
 

@@ -1,5 +1,6 @@
 import asyncio
 import os
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -80,9 +81,38 @@ def format_asr_progress(
     )
 
 
-async def faster_whisper_transcribe(path: Path, on_progress: Any = None) -> list[dict[str, Any]]:
+_faster_whisper_model_cache: dict[tuple[str, str, int, int, str], Any] = {}
+_faster_whisper_model_lock = threading.Lock()
+
+
+def _faster_whisper_cache_key(model_name: str, runtime_options: dict[str, Any]) -> tuple[str, str, str, int, str]:
+    return (
+        model_name,
+        str(runtime_options.get("device", "auto")),
+        str(runtime_options.get("compute_type", "default")),
+        int(runtime_options.get("cpu_threads", 0) or 0),
+        str(runtime_options.get("download_root", "")),
+    )
+
+
+def _get_faster_whisper_model(model_name: str, runtime_options: dict[str, Any]) -> Any:
     from faster_whisper import WhisperModel
 
+    key = _faster_whisper_cache_key(model_name, runtime_options)
+    with _faster_whisper_model_lock:
+        if key in _faster_whisper_model_cache:
+            return _faster_whisper_model_cache[key]
+        model = WhisperModel(model_name, **runtime_options)
+        _faster_whisper_model_cache[key] = model
+        return model
+
+
+def _reset_faster_whisper_cache() -> None:
+    with _faster_whisper_model_lock:
+        _faster_whisper_model_cache.clear()
+
+
+async def faster_whisper_transcribe(path: Path, on_progress: Any = None) -> list[dict[str, Any]]:
     model_name = os.getenv("ASR_MODEL", "deepdml/faster-whisper-large-v3-turbo-ct2")
 
     runtime_options = resolve_asr_runtime_options()
@@ -93,7 +123,7 @@ async def faster_whisper_transcribe(path: Path, on_progress: Any = None) -> list
     progress_queue: asyncio.Queue[float | None] = asyncio.Queue()
 
     def run() -> list[dict[str, Any]]:
-        model = WhisperModel(model_name, **runtime_options)
+        model = _get_faster_whisper_model(model_name, runtime_options)
         segments, _ = model.transcribe(
             str(path),
             beam_size=beam_size,

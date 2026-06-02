@@ -15,11 +15,33 @@ import { mockTranscribe } from "./pipeline-transcription.js";
 
 const storageRoot = process.env.STORAGE_ROOT ?? "/data";
 
+function assertMockOnly(): void {
+  const asrProvider = (process.env.ASR_PROVIDER ?? "mock").toLowerCase();
+  const diarizationProvider = (process.env.DIARIZATION_PROVIDER ?? "mock").toLowerCase();
+  const summaryProvider = (process.env.SUMMARY_PROVIDER ?? "mock").toLowerCase();
+  if (asrProvider !== "mock") {
+    throw new Error(
+      `worker-ts is a mock orchestration path. ASR_PROVIDER=${asrProvider} is not supported; use worker-py (compose profile typescript-prod) for real ASR.`
+    );
+  }
+  if (diarizationProvider !== "mock" && diarizationProvider !== "none" && diarizationProvider !== "disabled") {
+    throw new Error(
+      `worker-ts is a mock orchestration path. DIARIZATION_PROVIDER=${diarizationProvider} is not supported; use worker-py for real diarization.`
+    );
+  }
+  if (summaryProvider !== "mock") {
+    throw new Error(
+      `worker-ts is a mock orchestration path. SUMMARY_PROVIDER=${summaryProvider} is not supported; use worker-py for real summarization.`
+    );
+  }
+}
+
 export async function processAudio(
   storageKey: string,
   stageReporter?: StageReporter,
   mediaReporter?: MediaReporter
 ): Promise<ProcessedResult> {
+  assertMockOnly();
   const inputPath = join(storageRoot, storageKey);
   await report(stageReporter, "validating", "Inspecting uploaded media", 10);
   const header = await readFile(inputPath).then((file) => file.subarray(0, 64));

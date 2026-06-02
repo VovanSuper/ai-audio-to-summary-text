@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { Upload, FileAudio, Clock, CheckCircle, XCircle, Play, Download, X } from "lucide-react";
 import type { AudioJobCreated, AudioJobResult, AudioJobStatus, Summary, TranscriptSegment } from "@audioscratch/shared/src/contracts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +11,101 @@ type Props = {
   apiBaseUrl: string;
 };
 
-type UploadPhase = "idle" | "uploading" | "uploaded" | "polling" | "complete" | "failed" | "cancelled";
+type UploadPhase = "idle" | "uploading" | "uploaded" | "polling" | "complete" | "failed" | "cancelled" | "cancelling";
+
+type JobState = {
+  phase: UploadPhase;
+  created: AudioJobCreated | null;
+  status: AudioJobStatus | null;
+  result: AudioJobResult | null;
+  error: string | null;
+  cancelling: boolean;
+  busy: boolean;
+};
+
+const initialJobState: JobState = {
+  phase: "idle",
+  created: null,
+  status: null,
+  result: null,
+  error: null,
+  cancelling: false,
+  busy: false,
+};
+
+type JobAction =
+  | { type: "upload.start" }
+  | { type: "upload.success"; created: AudioJobCreated }
+  | { type: "upload.failure"; error: string }
+  | { type: "upload.network_error"; error: string }
+  | { type: "poll.start" }
+  | { type: "poll.status"; status: AudioJobStatus }
+  | { type: "poll.completed"; status: AudioJobStatus; result: AudioJobResult }
+  | { type: "poll.cancelled"; status: AudioJobStatus | null }
+  | { type: "poll.failed"; error: string; status?: AudioJobStatus | null }
+  | { type: "poll.timeout" }
+  | { type: "cancel.start" }
+  | { type: "cancel.success"; status: AudioJobStatus | null }
+  | { type: "cancel.failure"; error: string }
+  | { type: "reset" };
+
+function jobReducer(state: JobState, action: JobAction): JobState {
+  switch (action.type) {
+    case "upload.start":
+      return { phase: "uploading", created: null, status: null, result: null, error: null, cancelling: false, busy: true };
+    case "upload.success":
+      return { phase: "uploaded", created: action.created, status: null, result: null, error: null, cancelling: false, busy: false };
+    case "upload.failure":
+      return { phase: "failed", created: null, status: null, result: null, error: action.error, cancelling: false, busy: false };
+    case "upload.network_error":
+      return { phase: "failed", created: null, status: null, result: null, error: action.error, cancelling: false, busy: false };
+    case "poll.start":
+      if (state.phase !== "uploaded" && state.phase !== "polling") return state;
+      return { ...state, phase: "polling", error: null };
+    case "poll.status":
+      if (!state.created) return state;
+      return { ...state, phase: "polling", status: action.status, error: null };
+    case "poll.completed":
+      if (!state.created) return state;
+      return { phase: "complete", created: state.created, status: action.status, result: action.result, error: null, cancelling: false, busy: false };
+    case "poll.cancelled":
+      if (!state.created) return state;
+      return { phase: "cancelled", created: state.created, status: action.status, result: null, error: null, cancelling: false, busy: false };
+    case "poll.failed":
+      return {
+        phase: "failed",
+        created: state.created,
+        status: action.status ?? null,
+        result: null,
+        error: action.error,
+        cancelling: false,
+        busy: false,
+      };
+    case "poll.timeout":
+      return { ...state, phase: "failed", error: "Задача не завершилась за 30 минут. Возможно, обработка зависла — попробуйте отменить и повторить." };
+    case "cancel.start":
+      if (!state.created) return state;
+      return { ...state, phase: "cancelling", cancelling: true, error: null };
+    case "cancel.success":
+      if (!state.created) return state;
+      return {
+        phase: "cancelled",
+        created: state.created,
+        status: action.status,
+        result: null,
+        error: null,
+        cancelling: false,
+        busy: false,
+      };
+    case "cancel.failure":
+      if (!state.created) return state;
+      return { ...state, cancelling: false, error: action.error };
+    case "reset":
+      return initialJobState;
+    default:
+      return state;
+  }
+}
 
 async function readJson(response: Response): Promise<unknown> {
   const text = await response.text();
@@ -108,13 +202,8 @@ function downloadText(content: string, filename: string): void {
 
 export function AudioJobClient({ apiBaseUrl }: Props) {
   const [file, setFile] = useState<File | null>(null);
-  const [created, setCreated] = useState<AudioJobCreated | null>(null);
-  const [status, setStatus] = useState<AudioJobStatus | null>(null);
-  const [result, setResult] = useState<AudioJobResult | null>(null);
-  const [phase, setPhase] = useState<UploadPhase>("idle");
-  const [busy, setBusy] = useState(false);
-  const [cancelling, setCancelling] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [state, dispatch] = useReducer(jobReducer, initialJobState);
+  const { phase, created, status, result, error, cancelling, busy } = state;
 
   useEffect(() => {
     if (created || result || phase !== "idle") return;
@@ -126,8 +215,7 @@ export function AudioJobClient({ apiBaseUrl }: Props) {
         if (response.status === 404) return;
         const body = (await readJson(response)) as Partial<AudioJobCreated>;
         if (!response.ok || !body.job_id || cancelled) return;
-        setCreated(body as AudioJobCreated);
-        setPhase("uploaded");
+        dispatch({ type: "upload.success", created: body as AudioJobCreated });
       } catch {
         // The normal upload flow still works if no previous active job can be restored.
       }
@@ -141,81 +229,82 @@ export function AudioJobClient({ apiBaseUrl }: Props) {
 
   async function upload() {
     if (!file) return;
-    setBusy(true);
-    setPhase("uploading");
-    setError(null);
-    setCancelling(false);
-    setCreated(null);
-    setResult(null);
-    setStatus(null);
+    dispatch({ type: "upload.start" });
     const form = new FormData();
     form.append("file", file);
     try {
       const response = await fetch(`${apiBaseUrl}/v1/audio-jobs`, { method: "POST", body: form });
       const body = (await readJson(response)) as Partial<AudioJobCreated> & { error?: { message?: string } };
       if (!response.ok || !body.job_id) {
-        setPhase("failed");
-        setError(body.error?.message ?? `Ошибка загрузки: HTTP ${response.status}`);
+        dispatch({ type: "upload.failure", error: body.error?.message ?? `Ошибка загрузки: HTTP ${response.status}` });
         return;
       }
-      setCreated(body as AudioJobCreated);
-      setPhase("uploaded");
+      dispatch({ type: "upload.success", created: body as AudioJobCreated });
     } catch (err) {
-      setPhase("failed");
-      setError(
-        err instanceof Error
-          ? `Не удалось подключиться к API ${apiBaseUrl}: ${err.message}`
-          : `Не удалось подключиться к API ${apiBaseUrl}`
-      );
-    } finally {
-      setBusy(false);
+      dispatch({
+        type: "upload.network_error",
+        error: err instanceof Error ? `Не удалось подключиться к API ${apiBaseUrl}: ${err.message}` : `Не удалось подключиться к API ${apiBaseUrl}`,
+      });
     }
   }
 
   useEffect(() => {
-    if (!created || result || phase === "cancelled") return;
+    if (phase !== "uploaded" && phase !== "polling") return;
+    if (!created) return;
     const jobId = created.job_id;
+    const startedAt = Date.now();
+    const maxPollMs = 30 * 60 * 1000;
+    const basePollMs = 1200;
+    const maxPollMsBackoff = 8000;
     let cancelled = false;
     let timer: number | undefined;
+    let attempt = 0;
+
+    function nextDelay(): number {
+      const exp = Math.min(maxPollMsBackoff, basePollMs * Math.pow(2, Math.min(attempt, 4)));
+      return Math.round(exp + Math.random() * 250);
+    }
 
     async function poll() {
+      dispatch({ type: "poll.start" });
       try {
-        setPhase("polling");
         const response = await fetch(`${apiBaseUrl}/v1/audio-jobs/${jobId}`, { cache: "no-store" });
         const body = (await readJson(response)) as AudioJobStatus & { error?: { message?: string } };
         if (!response.ok) {
-          setPhase("failed");
-          setError(body.error?.message ?? "Ошибка получения статуса");
+          dispatch({ type: "poll.failed", error: body.error?.message ?? "Ошибка получения статуса" });
           return;
         }
         if (cancelled) return;
-        setStatus(body);
         if (body.status === "completed") {
           const resultResponse = await fetch(`${apiBaseUrl}/v1/audio-jobs/${jobId}/result`, { cache: "no-store" });
           const resultBody = (await readJson(resultResponse)) as AudioJobResult & { error?: { message?: string } };
           if (!resultResponse.ok) {
-            setPhase("failed");
-            setError(resultBody.error?.message ?? "Ошибка получения результата");
+            dispatch({ type: "poll.failed", error: resultBody.error?.message ?? "Ошибка получения результата" });
             return;
           }
-          setResult(resultBody);
-          setPhase("complete");
+          dispatch({ type: "poll.completed", status: body, result: resultBody });
           return;
         }
         if (body.status === "cancelled") {
-          setPhase("cancelled");
-          setError(null);
+          dispatch({ type: "poll.cancelled", status: body });
           return;
         }
         if (body.status === "failed" || body.status === "rejected") {
-          setPhase("failed");
-          setError(body.error ? `${body.error.code}: ${body.error.message}` : `Задача завершена со статусом: ${statusTranslations[body.status] || body.status}`);
+          const errMsg = body.error
+            ? `${body.error.code}: ${body.error.message}`
+            : `Задача завершена со статусом: ${statusTranslations[body.status] || body.status}`;
+          dispatch({ type: "poll.failed", error: errMsg, status: body });
           return;
         }
-        timer = window.setTimeout(poll, 1200);
+        if (Date.now() - startedAt > maxPollMs) {
+          dispatch({ type: "poll.timeout" });
+          return;
+        }
+        dispatch({ type: "poll.status", status: body });
+        attempt += 1;
+        timer = window.setTimeout(poll, nextDelay());
       } catch (err) {
-        setPhase("failed");
-        setError(err instanceof Error ? `Опрос статуса не удался: ${err.message}` : "Опрос статуса не удался");
+        dispatch({ type: "poll.failed", error: err instanceof Error ? `Опрос статуса не удался: ${err.message}` : "Опрос статуса не удался" });
       }
     }
 
@@ -224,49 +313,34 @@ export function AudioJobClient({ apiBaseUrl }: Props) {
       cancelled = true;
       if (timer) window.clearTimeout(timer);
     };
-  }, [apiBaseUrl, created, result, phase]);
+  }, [apiBaseUrl, created, phase]);
 
   async function cancelJob() {
     if (!created || cancelling) return;
-    setCancelling(true);
-    setError(null);
+    dispatch({ type: "cancel.start" });
     try {
       const response = await fetch(`${apiBaseUrl}/v1/audio-jobs/${created.job_id}`, { method: "DELETE" });
       const body = (await readJson(response)) as { status?: string; error?: { message?: string } };
       if (!response.ok || body.status !== "cancelled") {
-        setError(body.error?.message ?? `Cancel failed: HTTP ${response.status}`);
+        dispatch({ type: "cancel.failure", error: body.error?.message ?? `Cancel failed: HTTP ${response.status}` });
         return;
       }
-      setPhase("cancelled");
-      setStatus((current) =>
-        current
-          ? {
-              ...current,
-              status: "cancelled",
-              progress: {
-                ...current.progress,
-                stage: "cancelled",
-                percent: 100,
-                message: "Cancelled by user",
-              },
-            }
-          : current
-      );
+      const cancelledStatus: AudioJobStatus | null = status
+        ? {
+            ...status,
+            status: "cancelled",
+            progress: { ...status.progress, stage: "cancelled", percent: 100, message: "Cancelled by user" },
+          }
+        : null;
+      dispatch({ type: "cancel.success", status: cancelledStatus });
     } catch (err) {
-      setError(err instanceof Error ? `Cancel failed: ${err.message}` : "Cancel failed");
-    } finally {
-      setCancelling(false);
+      dispatch({ type: "cancel.failure", error: err instanceof Error ? `Cancel failed: ${err.message}` : "Cancel failed" });
     }
   }
 
   function clearSelection() {
     setFile(null);
-    setCreated(null);
-    setResult(null);
-    setStatus(null);
-    setPhase("idle");
-    setCancelling(false);
-    setError(null);
+    dispatch({ type: "reset" });
   }
 
   const canCancel =
