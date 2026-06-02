@@ -115,11 +115,13 @@ npm run prod:py   # Python API + Python ML worker
 npm run prod:ts   # TypeScript API + Python ML worker
 ```
 
-Both production scripts use `.env`. `prod:ts` intentionally runs the TypeScript API against the Python worker, because faster-whisper and pyannote are the supported real local ML path; the all-TypeScript worker stays a mock orchestration path. Before running them:
+Both production scripts use `.env`. `prod:ts` intentionally runs the TypeScript API against the Python worker, because faster-whisper and pyannote are the supported real local ML path; the all-TypeScript worker stays a mock orchestration path. Copy `.env.example` to `.env`, set a non-default `POSTGRES_PASSWORD`, and switch the worker providers to real values before running production:
 
+- set `ASR_PROVIDER=faster-whisper`.
+- set `DIARIZATION_PROVIDER=pyannote`; provide an `HF_TOKEN` with the pyannote model terms accepted. For token-free smoke tests, temporarily keep `DIARIZATION_PROVIDER=mock`.
+- set `SUMMARY_PROVIDER=lmstudio`, `ollama`, or another OpenAI-compatible provider and configure the matching base URL/model.
 - start the LM Studio server on port `1234` with a model you have loaded (default in `.env.example` is `lmstudio-community/gemma-2-9b-it`); for Docker access use `lms server start --port 1234 --bind 0.0.0.0`.
 - for host Ollama, set the user environment variable `OLLAMA_HOST=0.0.0.0:11434` and restart Ollama so Docker can reach it.
-- `.env` uses `DIARIZATION_PROVIDER=pyannote`; provide an `HF_TOKEN` with the pyannote model terms accepted. For token-free smoke tests, temporarily set `DIARIZATION_PROVIDER=mock`.
 - keep enough free disk for the faster-whisper, pyannote, and PyTorch model caches.
 
 Pre-cache the configured Python models without starting the full stack:

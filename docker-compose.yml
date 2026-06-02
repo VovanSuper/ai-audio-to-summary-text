@@ -1,7 +1,7 @@
 name: audioscratch2
 
 x-common-env: &common-env
-  DATABASE_URL: ${DATABASE_URL:-postgres://audioscratch:audioscratch@postgres:5432/audioscratch}
+  DATABASE_URL: ${DATABASE_URL:-postgres://${POSTGRES_USER:-audioscratch}:${POSTGRES_PASSWORD:-audioscratch}@postgres:5432/${POSTGRES_DB:-audioscratch}}
   REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
   QUEUE_NAME: ${QUEUE_NAME:-audio-jobs}
 

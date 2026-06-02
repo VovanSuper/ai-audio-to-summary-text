@@ -66,7 +66,7 @@ export async function processAudio(
   const normalizedStorageKey = `normalized/${parse(inputPath).name}.wav`;
   await mkdir(join(storageRoot, "normalized"), { recursive: true });
   await report(stageReporter, "normalizing", "Converting audio to mono 16 kHz WAV", 25);
-  await normalizeAudio(inputPath, join(storageRoot, normalizedStorageKey));
+  await normalizeAudio(inputPath, join(storageRoot, normalizedStorageKey), duration);
 
   await report(stageReporter, "transcribing", "Running ASR provider", 45);
   const words = await mockTranscribe();

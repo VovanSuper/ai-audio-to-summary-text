@@ -3,6 +3,8 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 const maxAudioSeconds = Number(process.env.MAX_AUDIO_SECONDS ?? 7200);
+const probeTimeoutMs = 120_000;
+const maxSubprocessBufferBytes = 10 * 1024 * 1024;
 
 export function detectAudioSignature(header: Buffer): string | null {
   if (header.subarray(0, 3).equals(Buffer.from("ID3")) || ["fffb", "fff3", "fff2"].includes(header.subarray(0, 2).toString("hex"))) {
@@ -30,7 +32,7 @@ export async function ffprobe(inputPath: string): Promise<Record<string, any>> {
     "-show_format",
     "-show_streams",
     inputPath
-  ]);
+  ], { timeout: probeTimeoutMs, maxBuffer: maxSubprocessBufferBytes });
   return JSON.parse(stdout);
 }
 
@@ -47,7 +49,11 @@ export function validateProbe(probe: Record<string, any>): { duration: number; d
   };
 }
 
-export async function normalizeAudio(inputPath: string, outputPath: string): Promise<void> {
+function normalizeTimeoutMs(durationSeconds: number): number {
+  return Math.min(1800, Math.max(120, durationSeconds * 2)) * 1000;
+}
+
+export async function normalizeAudio(inputPath: string, outputPath: string, durationSeconds: number): Promise<void> {
   await execFileAsync("ffmpeg", [
     "-hide_banner",
     "-nostdin",
@@ -62,5 +68,5 @@ export async function normalizeAudio(inputPath: string, outputPath: string): Pro
     "-f",
     "wav",
     outputPath
-  ]);
+  ], { timeout: normalizeTimeoutMs(durationSeconds), maxBuffer: maxSubprocessBufferBytes });
 }
