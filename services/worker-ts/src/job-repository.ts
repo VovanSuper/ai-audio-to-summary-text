@@ -1,6 +1,17 @@
 export const activeWorkerStatuses = ["validating", "normalizing", "transcribing", "diarizing", "aligning", "summarizing"] as const;
 export const rejectionErrors = new Set(["UNSUPPORTED_MEDIA_TYPE", "NOT_AUDIO", "AUDIO_DURATION_TOO_LONG"]);
 
+export const stageToErrorCode: Record<string, string> = {
+  validating: "AUDIO_DECODE_FAILED",
+  normalizing: "AUDIO_DECODE_FAILED",
+  transcribing: "ASR_FAILED",
+  diarizing: "DIARIZATION_FAILED",
+  aligning: "ALIGNMENT_FAILED",
+  summarizing: "SUMMARY_FAILED"
+};
+
+export const internalErrorCode = "INTERNAL_ERROR";
+
 export type Queryable = {
   query(sql: string, values?: unknown[]): Promise<{ rows: any[]; rowCount?: number | null }>;
 };
@@ -108,16 +119,16 @@ export async function markRejected(pool: Queryable, jobId: string, code: string)
   log("job.rejected", { job_id: jobId, code });
 }
 
-export async function markFailed(pool: Queryable, jobId: string, message: string): Promise<void> {
+export async function markFailed(pool: Queryable, jobId: string, message: string, code: string = internalErrorCode): Promise<void> {
   const result = await pool.query(
-    "update jobs set status = 'failed', status_message = $2, progress_percent = 100, error_code = 'INTERNAL_ERROR', error_message = $2, heartbeat_at = null, worker_id = null, updated_at = now() where id = $1 and status <> 'cancelled'",
-    [jobId, message.slice(0, 1000)]
+    "update jobs set status = 'failed', status_message = $2, progress_percent = 100, error_code = $3, error_message = $2, heartbeat_at = null, worker_id = null, updated_at = now() where id = $1 and status <> 'cancelled'",
+    [jobId, message.slice(0, 1000), code]
   );
   if (result.rowCount === 0) {
-    log("job.failure_skipped_cancelled", { job_id: jobId, message: message.slice(0, 1000) });
+    log("job.failure_skipped_cancelled", { job_id: jobId, code, message: message.slice(0, 1000) });
     return;
   }
-  log("job.failed", { job_id: jobId, message: message.slice(0, 1000) });
+  log("job.failed", { job_id: jobId, code, message: message.slice(0, 1000) });
 }
 
 export async function markCompleted(

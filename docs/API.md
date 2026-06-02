@@ -60,18 +60,17 @@ Request:
 ```text
 multipart/form-data
 file: binary
-speaker_count_hint: optional integer
-language_hint: optional BCP-47 or ISO language code
-summary_style: optional enum, default "brief"
 ```
 
 Validation:
 
 - reject missing file
-- reject files over 50 MiB
+- reject files over 50 MiB (rejected pre-stream by `Content-Length` and again at streaming time)
 - reject unsupported media after inspection
-- reject duration over 7200 seconds
+- reject duration over `MAX_AUDIO_SECONDS` (default 7200 seconds)
 - accept only one file per request
+- if the database insert fails, the uploaded file is removed before returning `500 DB_ERROR`
+- if the queue enqueue fails, both the database row and the uploaded file are removed before returning `503 QUEUE_ERROR`
 
 Response `202 Accepted`:
 
@@ -170,11 +169,19 @@ Response:
     }
   ],
   "metadata": {
-    "asr_model": "faster-whisper-large-v3-turbo",
-    "diarization_model": "pyannote/speaker-diarization-3.1",
-    "summary_model": "qwen3.5:4b",
+    "runtime": "python",
+    "content_type_detected": "m4a",
+    "detected_format": "mov,mp4,m4a,3gp,3g2,mj2",
+    "audio_codec": "aac",
     "audio_duration_seconds": 3582.4,
-    "processing_seconds": 641.7
+    "asr_provider": "faster-whisper",
+    "asr_model": "Systran/faster-whisper-large-v3",
+    "diarization_provider": "pyannote",
+    "diarization_model": "pyannote/speaker-diarization-community-1",
+    "diarization_turn_count": 412,
+    "diarization_speaker_count": 2,
+    "summary_provider": "lmstudio",
+    "normalized_storage_key": "normalized/<job_id>.wav"
   }
 }
 ```
@@ -195,17 +202,31 @@ Response:
 ## Error Codes
 
 ```text
-FILE_MISSING
-FILE_TOO_LARGE
-UNSUPPORTED_MEDIA_TYPE
-NOT_AUDIO
-AUDIO_DURATION_TOO_LONG
-AUDIO_DECODE_FAILED
-JOB_NOT_FOUND
-JOB_NOT_COMPLETE
-JOB_ALREADY_RUNNING
-ASR_FAILED
-DIARIZATION_FAILED
-SUMMARY_FAILED
-INTERNAL_ERROR
+FILE_MISSING                  — request had no file part
+FILE_TOO_LARGE                — upload exceeded MAX_UPLOAD_BYTES
+RATE_LIMITED                  — too many uploads; tune UPLOAD_RATE_LIMIT_MAX / UPLOAD_RATE_LIMIT_WINDOW_SECONDS
+DB_ERROR                      — internal database failure (api-py)
+QUEUE_ERROR                   — Redis enqueue failed; the DB row and uploaded file are cleaned up
+UNSUPPORTED_MEDIA_TYPE        — file header did not match an allowed audio container
+NOT_AUDIO                     — ffprobe found no audio stream
+AUDIO_DURATION_TOO_LONG       — duration exceeded MAX_AUDIO_SECONDS
+AUDIO_DECODE_FAILED           — validating/normalizing stage rejected the file (e.g. ffmpeg error)
+ASR_FAILED                    — transcribing stage failure
+DIARIZATION_FAILED            — diarizing stage failure
+ALIGNMENT_FAILED              — aligning stage failure
+SUMMARY_FAILED                — summarizing stage failure
+JOB_NOT_FOUND                 — job id (or latest active) is unknown
+JOB_NOT_COMPLETE              — result endpoint hit before completion (409)
+JOB_STATE_CHANGED             — cancel lost the race against the worker
+JOB_NOT_CANCELLABLE           — DELETE hit a non-cancellable, non-terminal status
+INTERNAL_ERROR                — fallback for unclassified errors
 ```
+
+## Rate Limits
+
+POST `/v1/audio-jobs` is rate-limited per process:
+
+- Default: **5 uploads per 60 seconds**, returning `429 RATE_LIMITED` once exceeded.
+- Override: `UPLOAD_RATE_LIMIT_MAX` (default 5) and `UPLOAD_RATE_LIMIT_WINDOW_SECONDS` (default 60).
+- The 429 response includes a `Retry-After` header and `details.retry_after_seconds`.
+- The limiter is in-memory and per-process; for multi-replica deployments replace it with a Redis-backed implementation.

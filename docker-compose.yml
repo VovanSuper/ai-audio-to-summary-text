@@ -1,8 +1,17 @@
 name: audioscratch2
 
+x-common-env: &common-env
+  DATABASE_URL: ${DATABASE_URL:-postgres://audioscratch:audioscratch@postgres:5432/audioscratch}
+  REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+  QUEUE_NAME: ${QUEUE_NAME:-audio-jobs}
+
+x-restart: &restart
+  restart: unless-stopped
+
 services:
   postgres:
-    image: postgres:18-alpine
+    image: postgres:18.1-alpine
+    <<: *restart
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-audioscratch}
       POSTGRES_USER: ${POSTGRES_USER:-audioscratch}
@@ -18,20 +27,30 @@ services:
       retries: 20
 
   pgadmin:
-    image: dpage/pgadmin4:latest
+    image: dpage/pgadmin4:8.13
+    <<: *restart
+    profiles: ["dev-tools"]
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-vovansuper@mail.ru}
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
     ports:
-      - "5050:80"
+      - "127.0.0.1:5050:80"
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/misc/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   redis:
-    image: redis:8-alpine
+    image: redis:8.2-alpine
+    <<: *restart
     ports:
       - "6379:6379"
+    volumes:
+      - redis-data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -39,32 +58,49 @@ services:
       retries: 20
 
   redisinsight:
-    image: redis/redisinsight:latest
+    image: redis/redisinsight:2.58
+    <<: *restart
+    profiles: ["dev-tools"]
     ports:
-      - "5540:5540"
+      - "127.0.0.1:5540:5540"
     depends_on:
       redis:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5540/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   ollama:
     profiles: ["ollama"]
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.5.7
+    <<: *restart
     ports:
       - "11434:11434"
     volumes:
       - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   api-py:
     profiles: ["python"]
+    <<: *restart
     build:
       context: .
       dockerfile: services/api-py/Dockerfile
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgres://audioscratch:audioscratch@postgres:5432/audioscratch}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-      QUEUE_NAME: ${QUEUE_NAME:-audio-jobs}
+      <<: *common-env
       STORAGE_ROOT: /data
       MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
+      API_ALLOWED_ORIGINS: ${API_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      UPLOAD_RATE_LIMIT_MAX: ${UPLOAD_RATE_LIMIT_MAX:-5}
+      UPLOAD_RATE_LIMIT_WINDOW_SECONDS: ${UPLOAD_RATE_LIMIT_WINDOW_SECONDS:-60}
+      ENV: ${ENV:-development}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-audioscratch}
     ports:
       - "8000:8000"
     volumes:
@@ -74,16 +110,20 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request, sys; r = urllib.request.urlopen('http://localhost:8000/healthz', timeout=5); sys.exit(0 if r.status == 200 else 1)"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
 
   worker-py:
     profiles: ["python", "typescript-prod"]
+    <<: *restart
     build:
       context: .
       dockerfile: services/worker-py/Dockerfile
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgres://audioscratch:audioscratch@postgres:5432/audioscratch}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-      QUEUE_NAME: ${QUEUE_NAME:-audio-jobs}
+      <<: *common-env
       STORAGE_ROOT: /data
       MAX_AUDIO_SECONDS: ${MAX_AUDIO_SECONDS:-7200}
       ASR_PROVIDER: ${ASR_PROVIDER:-mock}
@@ -117,15 +157,20 @@ services:
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       LLM_MODEL: ${LLM_MODEL:-}
       HF_TOKEN: ${HF_TOKEN:-}
-      HF_HOME: /models/huggingface
+      HF_HOME: ${HF_HOME:-/models/huggingface}
       HF_DOWNLOAD_WORKERS: ${HF_DOWNLOAD_WORKERS:-4}
       HF_LOCAL_FILES_ONLY: ${HF_LOCAL_FILES_ONLY:-false}
       MODEL_CACHE_ON_STARTUP: ${MODEL_CACHE_ON_STARTUP:-true}
-      TORCH_HOME: /models/torch
+      TORCH_HOME: ${TORCH_HOME:-/models/torch}
+      JOB_STALE_AFTER_SECONDS: ${JOB_STALE_AFTER_SECONDS:-300}
+      JOB_RETENTION_SECONDS: ${JOB_RETENTION_SECONDS:-604800}
+      JOB_CLEANUP_INTERVAL_SECONDS: ${JOB_CLEANUP_INTERVAL_SECONDS:-3600}
+      ENV: ${ENV:-development}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-audioscratch}
     volumes:
       - audio-data:/data
-      - hf-cache:/models/huggingface
-      - torch-cache:/models/torch
+      - hf-cache:${HF_HOME:-/models/huggingface}
+      - torch-cache:${TORCH_HOME:-/models/torch}
     depends_on:
       postgres:
         condition: service_healthy
@@ -134,15 +179,17 @@ services:
 
   api-ts:
     profiles: ["typescript", "typescript-prod"]
+    <<: *restart
     build:
       context: .
       dockerfile: services/api-ts/Dockerfile
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgres://audioscratch:audioscratch@postgres:5432/audioscratch}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-      QUEUE_NAME: ${QUEUE_NAME:-audio-jobs}
+      <<: *common-env
       STORAGE_ROOT: /data
       MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
+      API_ALLOWED_ORIGINS: ${API_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      UPLOAD_RATE_LIMIT_MAX: ${UPLOAD_RATE_LIMIT_MAX:-5}
+      UPLOAD_RATE_LIMIT_WINDOW_SECONDS: ${UPLOAD_RATE_LIMIT_WINDOW_SECONDS:-60}
     ports:
       - "8000:8000"
     volumes:
@@ -152,25 +199,32 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:8000/healthz', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
 
   worker-ts:
     profiles: ["typescript"]
+    <<: *restart
     build:
       context: .
       dockerfile: services/worker-ts/Dockerfile
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgres://audioscratch:audioscratch@postgres:5432/audioscratch}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-      QUEUE_NAME: ${QUEUE_NAME:-audio-jobs}
+      <<: *common-env
       STORAGE_ROOT: /data
       MAX_AUDIO_SECONDS: ${MAX_AUDIO_SECONDS:-7200}
-      ASR_PROVIDER: ${ASR_PROVIDER:-mock}
-      DIARIZATION_PROVIDER: ${DIARIZATION_PROVIDER:-mock}
+      # worker-ts is mock-only by design. Hardcode providers so dev:ts works
+      # even when .env.example (or user .env) sets real provider names. The
+      # worker asserts mock at startup and will crash otherwise.
+      ASR_PROVIDER: mock
+      DIARIZATION_PROVIDER: mock
       DIARIZATION_SPEAKER_COUNT: ${DIARIZATION_SPEAKER_COUNT:-}
       DIARIZATION_MIN_SPEAKERS: ${DIARIZATION_MIN_SPEAKERS:-}
       DIARIZATION_MAX_SPEAKERS: ${DIARIZATION_MAX_SPEAKERS:-}
       DIARIZATION_ALIGNMENT_TOLERANCE_SECONDS: ${DIARIZATION_ALIGNMENT_TOLERANCE_SECONDS:-0.3}
-      SUMMARY_PROVIDER: ${SUMMARY_PROVIDER:-mock}
+      SUMMARY_PROVIDER: mock
       SUMMARY_TIMEOUT_SECONDS: ${SUMMARY_TIMEOUT_SECONDS:-600}
       SUMMARY_NUM_PREDICT: ${SUMMARY_NUM_PREDICT:-700}
       SUMMARY_TEMPERATURE: ${SUMMARY_TEMPERATURE:-0.1}
@@ -184,6 +238,7 @@ services:
       OPENAI_COMPAT_RESPONSE_FORMAT: ${OPENAI_COMPAT_RESPONSE_FORMAT:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       LLM_MODEL: ${LLM_MODEL:-}
+      JOB_STALE_AFTER_SECONDS: ${JOB_STALE_AFTER_SECONDS:-300}
     volumes:
       - audio-data:/data
     depends_on:
@@ -194,6 +249,7 @@ services:
 
   web:
     profiles: ["python", "typescript", "typescript-prod"]
+    <<: *restart
     build:
       context: .
       dockerfile: apps/web/Dockerfile
@@ -203,6 +259,16 @@ services:
       NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
     ports:
       - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
 
 volumes:
   postgres-data:

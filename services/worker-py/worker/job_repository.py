@@ -1,46 +1,30 @@
 import json
+import logging
+import os
+import sys
 import uuid
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, Protocol
 
+_PACKAGES_DIR = Path(__file__).resolve().parents[3] / "packages"
+if str(_PACKAGES_DIR) not in sys.path:
+    sys.path.insert(0, str(_PACKAGES_DIR))
+from db.schema import SCHEMA_SQL  # noqa: E402  (path-injected import)
 
+
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(message)s")
 ACTIVE_JOB_STATUSES = ["validating", "normalizing", "transcribing", "diarizing", "aligning", "summarizing"]
 REJECTION_ERRORS = {"UNSUPPORTED_MEDIA_TYPE", "NOT_AUDIO", "AUDIO_DURATION_TOO_LONG"}
-
-SCHEMA_SQL = """
-create table if not exists jobs (
-  id uuid primary key,
-  status text not null,
-  status_message text,
-  progress_percent integer,
-  original_filename text not null,
-  content_type_reported text,
-  content_type_detected text,
-  size_bytes bigint not null,
-  storage_key text not null,
-  duration_seconds double precision,
-  detected_format text,
-  audio_codec text,
-  error_code text,
-  error_message text,
-  transcript_json jsonb,
-  summary_json jsonb,
-  metadata_json jsonb not null default '{}'::jsonb,
-  worker_id text,
-  heartbeat_at timestamptz,
-  attempt_count integer not null default 0,
-  last_requeued_at timestamptz,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  completed_at timestamptz
-);
-alter table jobs add column if not exists status_message text;
-alter table jobs add column if not exists progress_percent integer;
-alter table jobs add column if not exists worker_id text;
-alter table jobs add column if not exists heartbeat_at timestamptz;
-alter table jobs add column if not exists attempt_count integer not null default 0;
-alter table jobs add column if not exists last_requeued_at timestamptz;
-"""
+STAGE_TO_ERROR_CODE: dict[str, str] = {
+    "validating": "AUDIO_DECODE_FAILED",
+    "normalizing": "AUDIO_DECODE_FAILED",
+    "transcribing": "ASR_FAILED",
+    "diarizing": "DIARIZATION_FAILED",
+    "aligning": "ALIGNMENT_FAILED",
+    "summarizing": "SUMMARY_FAILED",
+}
+INTERNAL_ERROR = "INTERNAL_ERROR"
 
 
 class PoolLike(Protocol):
@@ -52,7 +36,7 @@ class JobQueueLike(Protocol):
 
 
 def log(event: str, **data: object) -> None:
-    print(json.dumps({"ts": datetime.now(UTC).isoformat(), "service": "worker-py", "event": event, **data}), flush=True)
+    logging.getLogger("worker-py").info(json.dumps({"ts": datetime.now(UTC).isoformat(), "service": "worker-py", "event": event, **data}))
 
 
 async def claim_queued_job(pool: PoolLike, job_id: uuid.UUID, worker_id: str) -> Any | None:
@@ -182,7 +166,7 @@ async def mark_rejected(connection: Any, job_id: uuid.UUID, code: str) -> None:
     log("job.rejected", job_id=str(job_id), code=code)
 
 
-async def mark_failed(connection: Any, job_id: uuid.UUID, message: str) -> None:
+async def mark_failed(connection: Any, job_id: uuid.UUID, message: str, code: str = INTERNAL_ERROR) -> None:
     error_message = message.strip() or "Unexpected worker error"
     result = await connection.execute(
         """
@@ -190,7 +174,7 @@ async def mark_failed(connection: Any, job_id: uuid.UUID, message: str) -> None:
         set status = 'failed',
             status_message = $2,
             progress_percent = 100,
-            error_code = 'INTERNAL_ERROR',
+            error_code = $3,
             error_message = $2,
             heartbeat_at = null,
             worker_id = null,
@@ -199,11 +183,12 @@ async def mark_failed(connection: Any, job_id: uuid.UUID, message: str) -> None:
         """,
         job_id,
         error_message[:1000],
+        code,
     )
     if result == "UPDATE 0":
-        log("job.failure_skipped_cancelled", job_id=str(job_id), message=error_message[:1000])
+        log("job.failure_skipped_cancelled", job_id=str(job_id), code=code, message=error_message[:1000])
         return
-    log("job.failed", job_id=str(job_id), message=error_message[:1000])
+    log("job.failed", job_id=str(job_id), code=code, message=error_message[:1000])
 
 
 async def mark_completed(
@@ -242,3 +227,37 @@ async def mark_completed(
         json.dumps(metadata, ensure_ascii=False),
     )
     return result != "UPDATE 0"
+
+
+async def cleanup_old_jobs(pool: PoolLike, retention_seconds: int) -> list[dict[str, Any]]:
+    """Delete completed/rejected/failed jobs older than `retention_seconds` and return the storage keys to remove.
+
+    Returns a list of {id, storage_keys: [...]} so the caller can clean the storage volume.
+    """
+    interval = f"{retention_seconds} seconds"
+    async with pool.acquire() as connection:
+        rows = await connection.fetch(
+            """
+            delete from jobs
+            where status in ('completed', 'rejected', 'failed')
+              and updated_at < now() - ($1::text)::interval
+            returning id, storage_key, metadata_json
+            """,
+            interval,
+        )
+    return [
+        {
+            "id": str(row["id"]),
+            "storage_key": row["storage_key"],
+            "metadata_json": parse_json_field(row["metadata_json"]),
+        }
+        for row in rows
+    ]
+
+
+def parse_json_field(value: Any) -> Any:
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return json.loads(value)
+    return value

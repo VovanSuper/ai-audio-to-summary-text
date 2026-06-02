@@ -57,7 +57,7 @@ Recommended Docker Compose services:
 - `ollama`: optional container if not using host Ollama.
 - `minio`: optional object storage for production-like local testing.
 
-For this Windows workstation, use a host local LLM server by default for production scripts. The current `.env.prod` points workers at LM Studio through `SUMMARY_PROVIDER=lmstudio`, `LMSTUDIO_BASE_URL=http://host.docker.internal:1234`, and `LMSTUDIO_MODEL=google/gemma-4-e4b`. Ollama remains supported by switching `SUMMARY_PROVIDER=ollama` with `OLLAMA_BASE_URL` and `OLLAMA_MODEL`.
+For this Windows workstation, use a host local LLM server by default for production scripts. The current `.env.prod` points workers at LM Studio through `SUMMARY_PROVIDER=lmstudio`, `LMSTUDIO_BASE_URL=http://host.docker.internal:1234`, and `LMSTUDIO_MODEL=lmstudio-community/gemma-2-9b-it` (override with whatever model you have loaded). Ollama remains supported by switching `SUMMARY_PROVIDER=ollama` with `OLLAMA_BASE_URL` and `OLLAMA_MODEL`.
 
 Two runtime profiles are available:
 
@@ -66,7 +66,13 @@ docker compose --profile python up --build
 docker compose --profile typescript up --build
 ```
 
-Both profiles expose the active API on `localhost:8000`. Run one runtime profile at a time.
+A third `dev-tools` profile optionally exposes pgAdmin (5050) and RedisInsight (5540), both bound to `127.0.0.1` only:
+
+```powershell
+docker compose --profile python --profile dev-tools up --build
+```
+
+All three profiles expose the active API on `localhost:8000`. Run one runtime profile at a time.
 
 Redis intentionally bridges the API and worker profiles through the shared `audio-jobs` list. API services only enqueue or remove job IDs through queue helpers; workers atomically claim queued rows in PostgreSQL before processing. If a worker dies mid-stage, only jobs with stale `heartbeat_at` values older than `JOB_STALE_AFTER_SECONDS` are returned to the queue, which avoids duplicate requeues during normal startup.
 
@@ -257,18 +263,20 @@ POST http://host.docker.internal:11434/api/chat
 Production model:
 
 ```text
-google/gemma-4-e4b
+lmstudio-community/gemma-2-9b-it
 ```
+
+(Override with whatever model you have loaded locally — the default is just a sane starting point.)
 
 Why this model:
 
-- It is already installed locally.
-- It has a large context window for longer transcripts.
-- It should produce stronger Russian structured summaries than the smaller mock-development target.
+- It is small enough to fit in a 6-8 GB GPU.
+- It is available out of the box from LM Studio's catalog.
+- It should produce structured summaries in Russian for the MVP dataset.
 
 Hardware caveat:
 
-- The model is larger than GPU VRAM and may partially run through system RAM.
+- Pick a model that fits the host GPU. A 6 GB card cannot run a 13B+ Q4 model without offload.
 - Keep `SUMMARY_PROVIDER=mock` for infrastructure development and CI.
 
 Summary prompt strategy:
@@ -282,49 +290,36 @@ Summary prompt strategy:
 
 ## Database Model
 
-Minimum tables:
+The MVP uses a single denormalized `jobs` table. The `transcript_json`, `summary_json`, and `metadata_json` columns are `jsonb` so a future migration can split them into their own tables without breaking the current API contract.
+
+The DDL is defined in `packages/db/schema.sql` and loaded at runtime by both Python and TypeScript services; the same file is the single source of truth.
 
 ```text
 jobs
   id uuid primary key
-  status text
-  original_filename text
+  status text not null -- queued, validating, normalizing, transcribing, diarizing, aligning, summarizing, completed, failed, cancelled, rejected
+  status_message text
+  progress_percent integer
+  original_filename text not null
   content_type_reported text
   content_type_detected text
-  size_bytes bigint
-  duration_seconds numeric
-  created_at timestamptz
-  updated_at timestamptz
-  completed_at timestamptz
-  error_code text
+  size_bytes bigint not null
+  storage_key text not null -- uploads/{id}.bin
+  duration_seconds double precision
+  detected_format text
+  audio_codec text
+  error_code text -- AUDIO_DECODE_FAILED, ASR_FAILED, DIARIZATION_FAILED, ALIGNMENT_FAILED, SUMMARY_FAILED, INTERNAL_ERROR
   error_message text
-
-audio_files
-  id uuid primary key
-  job_id uuid references jobs(id)
-  kind text -- original, normalized
-  storage_key text
-  sha256 text
-  size_bytes bigint
-  created_at timestamptz
-
-transcript_segments
-  id uuid primary key
-  job_id uuid references jobs(id)
-  speaker_label text
-  start_seconds numeric
-  end_seconds numeric
-  text text
-  confidence numeric
-  source text -- asr, aligned
-
-summaries
-  id uuid primary key
-  job_id uuid references jobs(id)
-  model text
-  prompt_version text
+  transcript_json jsonb
   summary_json jsonb
-  created_at timestamptz
+  metadata_json jsonb not null default '{}'::jsonb
+  worker_id text
+  heartbeat_at timestamptz
+  attempt_count integer not null default 0
+  last_requeued_at timestamptz
+  created_at timestamptz not null default now()
+  updated_at timestamptz not null default now()
+  completed_at timestamptz
 ```
 
 ## Security Boundaries

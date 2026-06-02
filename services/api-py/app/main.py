@@ -1,14 +1,17 @@
 import os
 import re
+import time
 import uuid
 import json
+import logging
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, AsyncIterator
 
+import aiofiles
 import redis.asyncio as redis
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -16,35 +19,179 @@ from app.db import connect, parse_json
 from app.queue import RedisJobQueue
 
 
-MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(50 * 1024 * 1024)))
+def _parse_int_env(name: str, default: int) -> int:
+    raw = os.getenv(name)
+    if raw is None or raw == "":
+        return default
+    try:
+        value = int(raw)
+        if value <= 0:
+            raise ValueError
+        return value
+    except ValueError:
+        raise RuntimeError(f"{name} must be a positive integer, got {raw!r}") from None
+
+
+MAX_UPLOAD_BYTES = _parse_int_env("MAX_UPLOAD_BYTES", 50 * 1024 * 1024)
 QUEUE_NAME = os.getenv("QUEUE_NAME", "audio-jobs")
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 STORAGE_ROOT = Path(os.getenv("STORAGE_ROOT", "/data"))
+ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv("API_ALLOWED_ORIGINS", "").split(",") if origin.strip()] or [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
 ACTIVE_JOB_STATUSES = ["queued", "validating", "normalizing", "transcribing", "diarizing", "aligning", "summarizing"]
+PERCENT_BY_STATUS = {
+    "queued": 5,
+    "validating": 10,
+    "normalizing": 25,
+    "transcribing": 45,
+    "diarizing": 60,
+    "aligning": 70,
+    "summarizing": 85,
+    "completed": 100,
+    "rejected": 100,
+    "failed": 100,
+    "cancelled": 100,
+}
+
+_logger = logging.getLogger("api-py")
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(message)s")
+
+
+def _warn_default_password_in_production() -> None:
+    env = (os.getenv("ENV") or os.getenv("APP_ENV") or "development").lower()
+    if env not in {"prod", "production"}:
+        return
+    password = os.getenv("POSTGRES_PASSWORD") or ""
+    if password == "" or password == "audioscratch":
+        raise RuntimeError(
+            f"Refusing to start in ENV={env} with POSTGRES_PASSWORD={password!r}. "
+            "Set a unique strong password in your environment or .env.prod."
+        )
 
 
 @asynccontextmanager
 async def lifespan(api: FastAPI) -> AsyncIterator[None]:
-    api.state.db = await connect()
-    api.state.redis = redis.from_url(REDIS_URL, decode_responses=True)
-    api.state.job_queue = RedisJobQueue(api.state.redis, QUEUE_NAME)
+    _warn_default_password_in_production()
+    db = await connect()
+    redis_client = redis.from_url(REDIS_URL, decode_responses=True)
+    job_queue = RedisJobQueue(redis_client, QUEUE_NAME)
+    api.state.db = db
+    api.state.redis = redis_client
+    api.state.job_queue = job_queue
     (STORAGE_ROOT / "uploads").mkdir(parents=True, exist_ok=True)
     try:
         yield
     finally:
-        await api.state.redis.aclose()
-        await api.state.db.close()
+        await redis_client.aclose()
+        await db.close()
 
 
 app = FastAPI(title="AudioScratch2 Python API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type"],
 )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Last-resort handler so unhandled exceptions return a structured error response.
+
+    Per-route handlers should raise HTTPException for expected errors; this
+    only fires for unexpected exceptions (DB outage, programming bugs).
+    """
+    logging.getLogger("api-py").exception(
+        json.dumps(
+            {
+                "ts": datetime.now(UTC).isoformat(),
+                "service": "api-py",
+                "event": "request.error",
+                "path": request.url.path,
+                "method": request.method,
+                "message": str(exc),
+                "type": type(exc).__name__,
+            }
+        )
+    )
+    return JSONResponse(
+        status_code=500,
+        content={"error": {"code": "INTERNAL_ERROR", "message": "Internal server error"}},
+    )
+
+
+UPLOAD_RATE_LIMIT_MAX = _parse_int_env("UPLOAD_RATE_LIMIT_MAX", 5)
+UPLOAD_RATE_LIMIT_WINDOW_SECONDS = _parse_int_env("UPLOAD_RATE_LIMIT_WINDOW_SECONDS", 60)
+
+
+class SlidingWindowRateLimiter:
+    """Simple monotonic-clock sliding window. Testable by injecting a clock.
+
+    Returns an `error_response` (JSONResponse) when the limit is exceeded so
+    callers can return it directly — this keeps the documented top-level
+    `{"error": {...}}` shape, instead of FastAPI's default HTTPException
+    wrapping (`{"detail": {"error": {...}}}`).
+    """
+
+    def __init__(self, *, max_requests: int, window_seconds: int, clock=None) -> None:
+        if max_requests < 1:
+            raise ValueError("max_requests must be >= 1")
+        if window_seconds < 1:
+            raise ValueError("window_seconds must be >= 1")
+        self._max = max_requests
+        self._window = window_seconds
+        self._clock = clock or time.monotonic
+        self._timestamps: list[float] = []
+
+    def check(self) -> JSONResponse | None:
+        """Record a hit. Returns a 429 JSONResponse if over the limit, else None."""
+        now = self._clock()
+        cutoff = now - self._window
+        while self._timestamps and self._timestamps[0] < cutoff:
+            self._timestamps.pop(0)
+        if len(self._timestamps) >= self._max:
+            retry_after = max(1, int(self._timestamps[0] + self._window - now))
+            response = error_response(
+                "RATE_LIMITED",
+                f"Too many uploads; limit is {self._max} per {self._window}s.",
+                429,
+                {
+                    "retry_after_seconds": retry_after,
+                    "limit": self._max,
+                    "window_seconds": self._window,
+                },
+            )
+            response.headers["retry-after"] = str(retry_after)
+            return response
+        self._timestamps.append(now)
+        return None
+
+    def reset(self) -> None:
+        self._timestamps.clear()
+
+
+_upload_limiter = SlidingWindowRateLimiter(
+    max_requests=UPLOAD_RATE_LIMIT_MAX,
+    window_seconds=UPLOAD_RATE_LIMIT_WINDOW_SECONDS,
+)
+
+
+def _enforce_upload_rate_limit() -> JSONResponse | None:
+    return _upload_limiter.check()
+
+
+@app.middleware("http")
+async def request_id_middleware(request: Request, call_next):
+    request_id = request.headers.get("x-request-id") or str(uuid.uuid4())
+    request.state.request_id = request_id
+    response = await call_next(request)
+    response.headers["x-request-id"] = request_id
+    return response
 
 
 def error_response(code: str, message: str, status_code: int, details: dict | None = None) -> JSONResponse:
@@ -59,7 +206,7 @@ def safe_display_filename(filename: str) -> str:
 
 
 def log(event: str, **data: object) -> None:
-    print(json.dumps({"ts": datetime.now(UTC).isoformat(), "service": "api-py", "event": event, **data}), flush=True)
+    _logger.info(json.dumps({"ts": datetime.now(UTC).isoformat(), "service": "api-py", "event": event, **data}))
 
 
 def artifact_storage_keys(row: Any) -> set[str]:
@@ -89,50 +236,96 @@ def job_created_payload(job_id: uuid.UUID, created_at: datetime, status: str = "
 
 @app.get("/healthz")
 async def healthz() -> dict:
-    return {"ok": True, "runtime": "python"}
+    try:
+        async with app.state.db.acquire() as connection:
+            await connection.execute("select 1")
+        await app.state.redis.ping()
+        return {"ok": True, "runtime": "python"}
+    except Exception as exc:
+        return JSONResponse(status_code=503, content={"ok": False, "runtime": "python", "error": str(exc)})
 
 
 @app.post("/v1/audio-jobs", status_code=202)
-async def create_audio_job(file: UploadFile = File(...)) -> dict:
+async def create_audio_job(request: Request, file: UploadFile = File(...)) -> dict:
     if not file.filename:
         raise HTTPException(status_code=400, detail="FILE_MISSING")
+    rate_limited = _enforce_upload_rate_limit()
+    if rate_limited is not None:
+        return rate_limited
+
+    content_length = request.headers.get("content-length")
+    if content_length and int(content_length) > MAX_UPLOAD_BYTES:
+        log("upload.too_large_precheck", size_bytes=int(content_length), max_bytes=MAX_UPLOAD_BYTES)
+        return error_response(
+            "FILE_TOO_LARGE",
+            "Audio file must be 50 MiB or smaller.",
+            413,
+            {"max_bytes": MAX_UPLOAD_BYTES},
+        )
 
     job_id = uuid.uuid4()
     upload_path = STORAGE_ROOT / "uploads" / f"{job_id}.bin"
     size = 0
+    enqueued = False
+    row: Any = None
 
-    with upload_path.open("wb") as output:
-        while chunk := await file.read(1024 * 1024):
-            size += len(chunk)
-            if size > MAX_UPLOAD_BYTES:
-                upload_path.unlink(missing_ok=True)
-                log("upload.too_large", job_id=str(job_id), size_bytes=size, max_bytes=MAX_UPLOAD_BYTES)
-                return error_response(
-                    "FILE_TOO_LARGE",
-                    "Audio file must be 50 MiB or smaller.",
-                    413,
-                    {"max_bytes": MAX_UPLOAD_BYTES},
+    try:
+        async with aiofiles.open(upload_path, "wb") as output:
+            while chunk := await file.read(1024 * 1024):
+                size += len(chunk)
+                if size > MAX_UPLOAD_BYTES:
+                    await output.close()
+                    upload_path.unlink(missing_ok=True)
+                    log("upload.too_large", job_id=str(job_id), size_bytes=size, max_bytes=MAX_UPLOAD_BYTES)
+                    return error_response(
+                        "FILE_TOO_LARGE",
+                        "Audio file must be 50 MiB or smaller.",
+                        413,
+                        {"max_bytes": MAX_UPLOAD_BYTES},
+                    )
+                await output.write(chunk)
+
+        try:
+            async with app.state.db.acquire() as connection:
+                row = await connection.fetchrow(
+                    """
+                    insert into jobs (id, status, original_filename, content_type_reported, size_bytes, storage_key)
+                    values ($1, 'queued', $2, $3, $4, $5)
+                    returning created_at
+                    """,
+                    job_id,
+                    safe_display_filename(file.filename),
+                    file.content_type,
+                    size,
+                    f"uploads/{job_id}.bin",
                 )
-            output.write(chunk)
+        except Exception as db_exc:
+            upload_path.unlink(missing_ok=True)
+            log("upload.db_insert_failed", job_id=str(job_id), error=str(db_exc))
+            return error_response("DB_ERROR", "Failed to record audio job.", 500)
 
-    async with app.state.db.acquire() as connection:
-        row = await connection.fetchrow(
-            """
-            insert into jobs (id, status, original_filename, content_type_reported, size_bytes, storage_key)
-            values ($1, 'queued', $2, $3, $4, $5)
-            returning created_at
-            """,
-            job_id,
-            safe_display_filename(file.filename),
-            file.content_type,
-            size,
-            f"uploads/{job_id}.bin",
-        )
+        try:
+            await app.state.job_queue.enqueue(str(job_id))
+            enqueued = True
+        except Exception as queue_exc:
+            async with app.state.db.acquire() as connection:
+                await connection.execute("delete from jobs where id = $1", job_id)
+            upload_path.unlink(missing_ok=True)
+            log("upload.queue_failed", job_id=str(job_id), error=str(queue_exc))
+            return error_response("QUEUE_ERROR", "Failed to enqueue audio job.", 503)
 
-    await app.state.job_queue.enqueue(str(job_id))
-    log("job.queued", job_id=str(job_id), filename=safe_display_filename(file.filename), size_bytes=size, queue=QUEUE_NAME)
-
-    return job_created_payload(job_id, row["created_at"])
+        log("job.queued", job_id=str(job_id), filename=safe_display_filename(file.filename), size_bytes=size, queue=QUEUE_NAME)
+        return job_created_payload(job_id, row["created_at"])
+    except Exception:
+        if not enqueued and row is None:
+            upload_path.unlink(missing_ok=True)
+        if row is not None and not enqueued:
+            try:
+                async with app.state.db.acquire() as connection:
+                    await connection.execute("delete from jobs where id = $1", job_id)
+            except Exception:
+                pass
+        raise
 
 
 @app.get("/v1/audio-jobs/latest-active")
@@ -158,25 +351,12 @@ async def get_audio_job(job_id: uuid.UUID) -> dict:
         row = await connection.fetchrow("select * from jobs where id = $1", job_id)
     if not row:
         return error_response("JOB_NOT_FOUND", "Job was not found.", 404)
-    percent_by_status = {
-        "queued": 5,
-        "validating": 10,
-        "normalizing": 25,
-        "transcribing": 45,
-        "diarizing": 60,
-        "aligning": 70,
-        "summarizing": 85,
-        "completed": 100,
-        "rejected": 100,
-        "failed": 100,
-        "cancelled": 100,
-    }
     return {
         "job_id": str(row["id"]),
         "status": row["status"],
         "progress": {
             "stage": row["status"],
-            "percent": row["progress_percent"] if row["progress_percent"] is not None else percent_by_status.get(row["status"], 0),
+            "percent": row["progress_percent"] if row["progress_percent"] is not None else PERCENT_BY_STATUS.get(row["status"], 0),
             "message": row["status_message"] or row["status"].replace("_", " ").title(),
         },
         "file": {
@@ -234,7 +414,10 @@ async def delete_audio_job(job_id: uuid.UUID) -> dict:
         async with app.state.db.acquire() as connection:
             await connection.execute("delete from jobs where id = $1", job_id)
         for storage_key in artifact_storage_keys(row):
-            (STORAGE_ROOT / storage_key).unlink(missing_ok=True)
+            try:
+                (STORAGE_ROOT / storage_key).unlink(missing_ok=True)
+            except OSError as exc:
+                log("delete.file_remove_failed", job_id=str(job_id), storage_key=storage_key, error=str(exc))
         log("job.deleted", job_id=str(job_id))
         return {"job_id": str(job_id), "status": "deleted"}
-    return error_response("JOB_NOT_FOUND", "Cannot cancel or delete job in current state.", 409)
+    return error_response("JOB_NOT_CANCELLABLE", "Cannot cancel or delete job in current state.", 409)

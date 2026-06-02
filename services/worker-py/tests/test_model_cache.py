@@ -1,39 +1,64 @@
-from worker.model_cache import configured_hf_models, ensure_hf_models_cached
+import sys
+import types
+from unittest.mock import MagicMock
+
+import pytest
+
+from worker import transcription
 
 
-def test_configured_hf_models_includes_enabled_asr_and_diarization(monkeypatch):
-    monkeypatch.setenv("ASR_PROVIDER", "faster-whisper")
-    monkeypatch.setenv("ASR_MODEL", "Systran/faster-whisper-small")
-    monkeypatch.setenv("DIARIZATION_PROVIDER", "pyannote")
-    monkeypatch.setenv("DIARIZATION_MODEL", "pyannote/speaker-diarization-community-1")
+def _install_fake_faster_whisper(monkeypatch):
+    fake_module = types.ModuleType("faster_whisper")
 
-    assert configured_hf_models() == [
-        "Systran/faster-whisper-small",
-        "pyannote/speaker-diarization-community-1",
-    ]
+    def fake_factory(*args, **kwargs):
+        return MagicMock(name=f"WhisperModel(args={args}, kwargs={kwargs})")
+
+    fake_module.WhisperModel = fake_factory
+    monkeypatch.setitem(sys.modules, "faster_whisper", fake_module)
 
 
-def test_ensure_hf_models_cached_downloads_each_configured_model(monkeypatch):
-    calls = []
+def test_faster_whisper_model_is_singleton_with_same_options(monkeypatch):
+    _install_fake_faster_whisper(monkeypatch)
+    transcription._reset_faster_whisper_cache()
 
-    def fake_snapshot_download(**kwargs):
-        calls.append(kwargs)
-        return f"/cache/{kwargs['repo_id'].replace('/', '--')}"
+    opts = {"device": "cpu", "compute_type": "int8", "cpu_threads": 4, "download_root": "/tmp"}
+    a = transcription._get_faster_whisper_model("tiny", opts)
+    b = transcription._get_faster_whisper_model("tiny", opts)
 
-    monkeypatch.setenv("ASR_PROVIDER", "faster-whisper")
-    monkeypatch.setenv("ASR_MODEL", "Systran/faster-whisper-small")
-    monkeypatch.setenv("DIARIZATION_PROVIDER", "mock")
-    monkeypatch.setenv("HF_TOKEN", "token")
-    monkeypatch.setenv("HF_DOWNLOAD_WORKERS", "2")
+    assert a is b
+    assert len(transcription._faster_whisper_model_cache) == 1
 
-    cached = ensure_hf_models_cached(snapshot_download_fn=fake_snapshot_download)
 
-    assert cached == {"Systran/faster-whisper-small": "/cache/Systran--faster-whisper-small"}
-    assert calls == [
-        {
-            "repo_id": "Systran/faster-whisper-small",
-            "token": "token",
-            "local_files_only": False,
-            "max_workers": 2,
-        }
-    ]
+def test_faster_whisper_model_reloads_when_options_change(monkeypatch):
+    _install_fake_faster_whisper(monkeypatch)
+    transcription._reset_faster_whisper_cache()
+
+    a = transcription._get_faster_whisper_model("tiny", {"device": "cpu", "compute_type": "int8", "cpu_threads": 4})
+    b = transcription._get_faster_whisper_model("tiny", {"device": "cpu", "compute_type": "float16", "cpu_threads": 4})
+
+    assert a is not b
+    assert len(transcription._faster_whisper_model_cache) == 2
+
+
+def test_faster_whisper_model_reloads_when_model_changes(monkeypatch):
+    _install_fake_faster_whisper(monkeypatch)
+    transcription._reset_faster_whisper_cache()
+
+    opts = {"device": "cpu", "compute_type": "int8", "cpu_threads": 4}
+    a = transcription._get_faster_whisper_model("tiny", opts)
+    b = transcription._get_faster_whisper_model("base", opts)
+
+    assert a is not b
+    assert len(transcription._faster_whisper_model_cache) == 2
+
+
+def test_reset_clears_cache(monkeypatch):
+    _install_fake_faster_whisper(monkeypatch)
+    transcription._reset_faster_whisper_cache()
+    opts = {"device": "cpu", "compute_type": "int8", "cpu_threads": 4}
+
+    transcription._get_faster_whisper_model("tiny", opts)
+    assert len(transcription._faster_whisper_model_cache) == 1
+
+    transcription._reset_faster_whisper_cache()
+    assert len(transcription._faster_whisper_model_cache) == 0

@@ -12,6 +12,30 @@ export const jobStatuses = [
   "cancelled"
 ] as const;
 
+export const activeJobStatuses = [
+  "queued",
+  "validating",
+  "normalizing",
+  "transcribing",
+  "diarizing",
+  "aligning",
+  "summarizing"
+] as const;
+
+export const percentByStatus: Record<(typeof jobStatuses)[number], number> = {
+  queued: 5,
+  validating: 10,
+  normalizing: 25,
+  transcribing: 45,
+  diarizing: 60,
+  aligning: 70,
+  summarizing: 85,
+  completed: 100,
+  rejected: 100,
+  failed: 100,
+  cancelled: 100
+};
+
 export type JobStatus = (typeof jobStatuses)[number];
 
 export type ApiError = {

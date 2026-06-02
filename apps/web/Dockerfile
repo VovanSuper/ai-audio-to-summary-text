@@ -20,10 +20,18 @@ COPY apps/web apps/web
 RUN npm run build --workspace @audioscratch/web
 
 FROM node:24-bookworm-slim AS runner
+RUN groupadd --system --gid 1001 audioscratch \
+  && useradd --system --uid 1001 --gid audioscratch --no-create-home --shell /usr/sbin/nologin audioscratch \
+  && apt-get update \
+  && apt-get install -y --no-install-recommends gosu \
+  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
-COPY --from=builder /repo/apps/web/.next/standalone ./
-COPY --from=builder /repo/apps/web/.next/static ./apps/web/.next/static
-COPY --from=builder /repo/apps/web/public ./apps/web/public
+COPY --from=builder --chown=audioscratch:audioscratch /repo/apps/web/.next/standalone ./
+COPY --from=builder --chown=audioscratch:audioscratch /repo/apps/web/.next/static ./apps/web/.next/static
+COPY --from=builder --chown=audioscratch:audioscratch /repo/apps/web/public ./apps/web/public
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["node", "apps/web/server.js"]
