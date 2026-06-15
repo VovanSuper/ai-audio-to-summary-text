@@ -4,12 +4,12 @@ AudioScratch2 is a corporate multi-user audio transcription, speaker-diarization
 
 The production MVP target is a corporate VM deployment for **10-20 portal users** and **2-3 concurrent CPU-only ML jobs**. Jobs are queued, owned by the authenticated user, and visible through a dashboard. A normal user sees only their own jobs; users with the Keycloak role `audioscratch-admin` can see all jobs and initiator metadata.
 
-Future portal integration should mount the dashboard under `https://portal.menfin.ru`, for example at `/audio` or `/apps/audio`. Keep the app as standalone Next.js for the production MVP; if the portal is also Next.js, integrate later with Next.js Multi-Zones. If the portal is not Next.js, expose the app through `angie` first and add a trusted-proxy auth adapter only after the direct OIDC path is stable.
+Future portal integration should mount the dashboard under `https://portal.corp.site`, for example at `/audio` or `/apps/audio`. Keep the app as standalone Next.js for the production MVP; if the portal is also Next.js, integrate later with Next.js Multi-Zones. If the portal is not Next.js, expose the app through `angie` first and add a trusted-proxy auth adapter only after the direct OIDC path is stable.
 
 ## Features
 
 - **Audio upload** up to 50 MiB, through the Next.js web UI or directly via the HTTP API.
-- **Authenticated dashboard** backed by Keycloak at `https://auth.menfin.ru`, with user-scoped job lists and admin all-job visibility.
+- **Authenticated dashboard** backed by Keycloak at `https://auth.corp.site`, with user-scoped job lists and admin all-job visibility.
 - **Format support** for MP3, WAV, FLAC, M4A/AAC, OGG/Opus, and WebM audio.
 - **Defensive validation** in a segregated media/ingest service: file-signature sniffing plus `ffprobe` reject files that are not real audio, use an unsupported codec/container, are corrupted, have no audio stream, or exceed configured limits — all before any model runs. Type/codec/duration/size limits live behind a `MediaPolicy` (env-driven now, DB-editable later).
 - **Normalization** of every accepted input to mono 16 kHz WAV with FFmpeg, behind a `MediaExtractor` seam that admits video-to-audio extraction later.
@@ -85,7 +85,7 @@ browser
   |
   v
 nextjs dashboard
-  |---- keycloak          # OIDC login at https://auth.menfin.ru
+  |---- keycloak          # OIDC login at https://auth.corp.site
   |
   v
 api  (Fastify / TypeScript)
@@ -118,7 +118,7 @@ See [PLAN.md](PLAN.md) for the presentation schema (architecture, modules, and p
 - Model inference: Python sidecar - faster-whisper ASR and pyannote diarization only (the torch/CTranslate2 core).
 - Database: PostgreSQL 18.
 - Bus: Redis Streams (`audio.jobs`, `audio.media.tasks`, `audio.media.results`, `audio.model.tasks`, `audio.model.results`, `audio.events`) with consumer groups, acks, `XAUTOCLAIM` recovery, and dead-letter streams; Redis pub/sub `audio.events.notify` only for live dashboard wakeups.
-- Auth: Keycloak OIDC at `https://auth.menfin.ru`. The Next.js app signs users in; the API validates bearer tokens directly. A future `angie` / `oauth2-proxy` mode should map trusted proxy headers into the same internal principal model.
+- Auth: Keycloak OIDC at `https://auth.corp.site`. The Next.js app signs users in; the API validates bearer tokens directly. A future `angie` / `oauth2-proxy` mode should map trusted proxy headers into the same internal principal model.
 - Storage: external PostgreSQL for durable results; local Docker volume for temporary uploads, normalized WAV files, Docker/model caches; S3/MinIO/Supabase Storage can be added later for multi-node workers or longer audio retention.
 - ASR: `faster-whisper` (CTranslate2) in `services/model-py`.
 - Diarization: `pyannote.audio` in `services/model-py`.
@@ -227,10 +227,10 @@ The production script uses `.env`. Copy `.env.example` to `.env`, set a non-defa
 - keep enough free disk for the faster-whisper, pyannote, and PyTorch model caches.
 - configure Keycloak/OIDC values for the authenticated dashboard and APIs:
   - `AUTH_ENABLED=true`
-  - `KEYCLOAK_ISSUER_URL=https://auth.menfin.ru/realms/<realm>`
+  - `KEYCLOAK_ISSUER_URL=https://auth.corp.site/realms/<realm>`
   - `KEYCLOAK_AUDIENCE=<api-client-id>`
   - `AUTH_ADMIN_ROLES=audioscratch-admin`
-  - `AUTH_KEYCLOAK_ISSUER=https://auth.menfin.ru/realms/<realm>`
+  - `AUTH_KEYCLOAK_ISSUER=https://auth.corp.site/realms/<realm>`
   - `AUTH_KEYCLOAK_ID=<nextjs-client-id>`
   - `AUTH_KEYCLOAK_SECRET=<nextjs-client-secret>`
   - `AUTH_SECRET=<strong-session-secret>`
@@ -239,7 +239,7 @@ The production script uses `.env`. Copy `.env.example` to `.env`, set a non-defa
 
 For the production MVP, deploy AudioScratch2 as its own Next.js app. Prepare it for a stable portal mount path such as `/audio` or `/apps/audio`.
 
-- If `https://portal.menfin.ru` is Next.js, use Next.js Multi-Zones later so this app can serve its own route subtree under the portal domain.
+- If `https://portal.corp.site` is Next.js, use Next.js Multi-Zones later so this app can serve its own route subtree under the portal domain.
 - If the portal is not Next.js, expose this app behind `angie` first. Add `oauth2-proxy` or trusted headers later only through an explicit `AUTH_MODE=trusted-proxy` adapter.
 - Do not migrate to TanStack Start only for microfrontend support. Revisit TanStack only if the broader portal standardizes on it.
 - Supabase is future scope for storage/realtime/dashboard features; the production MVP should not depend on Supabase.

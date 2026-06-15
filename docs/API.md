@@ -17,8 +17,8 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 Production MVP:
 
 ```text
-Portal future: https://portal.menfin.ru/audio or https://portal.menfin.ru/apps/audio
-Auth issuer:   https://auth.menfin.ru/realms/<realm>
+Portal future: https://portal.corp.site/audio or https://portal.corp.site/apps/audio
+Auth issuer:   https://auth.corp.site/realms/<realm>
 API:           deployment-specific internal or public URL behind the portal/reverse proxy
 ```
 
@@ -30,7 +30,7 @@ Production `/v1/*` routes require:
 Authorization: Bearer <keycloak-access-token>
 ```
 
-`/healthz` remains unauthenticated. All other API routes validate Keycloak bearer tokens directly against `https://auth.menfin.ru/realms/<realm>` and reject missing, expired, malformed, or wrong-audience tokens.
+`/healthz` remains unauthenticated. All other API routes validate Keycloak bearer tokens directly against `https://auth.corp.site/realms/<realm>` and reject missing, expired, malformed, or wrong-audience tokens.
 
 Authorization rules:
 
@@ -128,7 +128,7 @@ Response:
 ```json
 {
   "subject": "keycloak-subject",
-  "issuer": "https://auth.menfin.ru/realms/<realm>",
+  "issuer": "https://auth.corp.site/realms/<realm>",
   "username": "ivan.petrov",
   "email": "ivan.petrov@example.com",
   "display_name": "Ivan Petrov",

@@ -4,14 +4,14 @@
 
 Build a corporate multi-user audio processing service with a Next.js dashboard. An authenticated user uploads an audio file, the system verifies that it is valid audio, checks size and duration limits, transcribes the speech, separates speaker turns where possible, produces a concise LLM-generated summary, and persists the job status, transcript, summary, metadata, and owner identity.
 
-The first production-quality target is a Docker Compose deployment on a CPU-only corporate VM with external PostgreSQL, Keycloak authentication at `https://auth.menfin.ru`, and 2-3 concurrent ML jobs for 10-20 portal users. Jobs are queued when the worker pool is saturated. A normal user can see only their own jobs; a user with the `audioscratch-admin` role can see all jobs and initiator metadata.
+The first production-quality target is a Docker Compose deployment on a CPU-only corporate VM with external PostgreSQL, Keycloak authentication at `https://auth.corp.site`, and 2-3 concurrent ML jobs for 10-20 portal users. Jobs are queued when the worker pool is saturated. A normal user can see only their own jobs; a user with the `audioscratch-admin` role can see all jobs and initiator metadata.
 
 ## Primary Recommendation
 
 Use a deterministic TypeScript control-plane pipeline, not an agent framework, for the MVP.
 
 - UI: Next.js App Router, TypeScript, React, authenticated dashboard, upload flow, job list, job detail, result viewer, and an admin warnings panel fed by persisted `audio.events` plus optional live `audio.events.notify` wakeups.
-- Auth: Keycloak OIDC. The Next.js app handles login; the API validates bearer tokens directly. Use `https://auth.menfin.ru/realms/<realm>` until the exact realm is known.
+- Auth: Keycloak OIDC. The Next.js app handles login; the API validates bearer tokens directly. Use `https://auth.corp.site/realms/<realm>` until the exact realm is known.
 - API: `services/api-ts`, a TypeScript Fastify service for uploads, job creation, owner-scoped job listing, job status, result retrieval, cancellation, admin all-job views, admin resume, and the events feed. Never runs ML.
 - Orchestrator: `services/worker-ts`, a TypeScript conductor that owns the job state machine, routes media and model work onto the bus, consumes result streams, resumes from DB state, runs alignment and summarization, and is the only service that persists pipeline outputs to PostgreSQL.
 - Media/ingest: `services/media-ts`, a TypeScript + FFmpeg service for validation and normalization, behind a `MediaPolicy` (allowed types/codecs/duration/size; env now, DB-editable later) and a `MediaExtractor` seam (audio now, video later).
@@ -28,7 +28,7 @@ Use a deterministic TypeScript control-plane pipeline, not an agent framework, f
 - Prefer **task/result Redis Streams** over generic requeue messages. `media-ts` and `model-py` return results to `audio.media.results` and `audio.model.results`; `worker-ts` persists them. This keeps PostgreSQL writes, retries, ownership checks, and resumability in one TypeScript control plane.
 - Prefer **`services/model-py` sidecar** over a Python worker that owns DB state. Python remains necessary for Torch/CTranslate2, but it should not own application lifecycle, auth, schema, or result persistence.
 - Prefer **`services/media-ts` as a separate service** over keeping FFmpeg inside the orchestrator. Uploaded media is hostile input, and a small media service gives validation policy one home while making future audio/video permissions a policy change.
-- Prefer **direct OIDC in the API for MVP** and add trusted-proxy mode later. This keeps user/job ownership enforceable before portal embedding under `https://portal.menfin.ru`.
+- Prefer **direct OIDC in the API for MVP** and add trusted-proxy mode later. This keeps user/job ownership enforceable before portal embedding under `https://portal.corp.site`.
 
 ## Should LangChain Or LangGraph Be Used?
 
@@ -94,7 +94,7 @@ Reject files with no audio stream, unsupported codec/container, multiple suspici
 
 ## Portal Future
 
-The production MVP remains a standalone Next.js app. Prepare it for a stable mount path under `https://portal.menfin.ru`, preferably `/audio` or `/apps/audio`.
+The production MVP remains a standalone Next.js app. Prepare it for a stable mount path under `https://portal.corp.site`, preferably `/audio` or `/apps/audio`.
 
 - If the portal is Next.js, use Next.js Multi-Zones later so this app owns a route subtree under the shared domain.
 - If the portal is not Next.js, put the app behind `angie` and integrate at the routing/auth boundary first.

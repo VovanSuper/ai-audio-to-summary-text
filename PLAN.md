@@ -10,8 +10,8 @@ A small set of single-responsibility Docker containers, split by responsibility 
 
 ```mermaid
 flowchart TD
-    P["Portal future: https://portal.menfin.ru/audio"] --> WEB["Next.js dashboard: login, upload, jobs, results"]
-    KC["Keycloak: https://auth.menfin.ru"] -->|"OIDC login"| WEB
+    P["Portal future: https://portal.corp.site/audio"] --> WEB["Next.js dashboard: login, upload, jobs, results"]
+    KC["Keycloak: https://auth.corp.site"] -->|"OIDC login"| WEB
     WEB -->|"Bearer token + REST /v1"| API["api-ts: Fastify / TypeScript"]
 
     API -->|"validate token/JWKS"| KC
@@ -108,7 +108,7 @@ Every message includes `schema_version`, `message_id`, `correlation_id`, `job_id
 - **Dedicated media service.** Uploaded media is hostile input. `media-ts` isolates FFmpeg/ffprobe and centralizes `MediaPolicy`, making future video support a policy/extractor extension rather than an orchestrator rewrite.
 - **Redis Streams over plain Pub/Sub.** Streams provide durable, acked, replayable service delivery; Pub/Sub is only a dashboard wakeup hint.
 - **PostgreSQL as source of truth.** Streams move work, but PostgreSQL stores ownership, status, attempts, warnings, intermediate outputs, and final results.
-- **Portal-ready, standalone first.** Keep the app standalone for the production MVP. Mount later under `https://portal.menfin.ru` with Next.js Multi-Zones if the portal is Next.js, or `angie` path routing if not.
+- **Portal-ready, standalone first.** Keep the app standalone for the production MVP. Mount later under `https://portal.corp.site` with Next.js Multi-Zones if the portal is Next.js, or `angie` path routing if not.
 
 ---
 

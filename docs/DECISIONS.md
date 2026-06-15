@@ -139,7 +139,7 @@ Consequence:
 
 ## ADR-010: Use External Keycloak Direct OIDC For Production MVP
 
-Decision: use Keycloak at `https://auth.menfin.ru` as the production identity provider. The Next.js app handles OIDC login and API services validate bearer tokens directly.
+Decision: use Keycloak at `https://auth.corp.site` as the production identity provider. The Next.js app handles OIDC login and API services validate bearer tokens directly.
 
 Reason:
 
@@ -169,7 +169,7 @@ Consequence:
 
 ## ADR-012: Keep Next.js Standalone, Prepare For Portal Multi-Zone Integration
 
-Decision: keep AudioScratch2 as a standalone Next.js app for the production MVP and prepare it to mount under `https://portal.menfin.ru/audio` or `/apps/audio`.
+Decision: keep AudioScratch2 as a standalone Next.js app for the production MVP and prepare it to mount under `https://portal.corp.site/audio` or `/apps/audio`.
 
 Reason:
 

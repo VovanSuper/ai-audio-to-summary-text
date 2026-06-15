@@ -2,7 +2,7 @@
 
 ## System Overview
 
-AudioScratch2 is built as a small set of containers split by responsibility, not by language. The production MVP is a corporate multi-user service for 10-20 portal users with 2-3 concurrent CPU-only ML jobs. **TypeScript owns the API, orchestration, application PostgreSQL writes, Redis bus orchestration, media handling, alignment, and summarization; Python is reduced to the ASR + diarization inference core** (pyannote is torch/Python-only and faster-whisper has no production Node binding). Authentication comes from external Keycloak at `https://auth.menfin.ru`; durable job state and results live in PostgreSQL; local or object storage is used only for audio working files and model caches.
+AudioScratch2 is built as a small set of containers split by responsibility, not by language. The production MVP is a corporate multi-user service for 10-20 portal users with 2-3 concurrent CPU-only ML jobs. **TypeScript owns the API, orchestration, application PostgreSQL writes, Redis bus orchestration, media handling, alignment, and summarization; Python is reduced to the ASR + diarization inference core** (pyannote is torch/Python-only and faster-whisper has no production Node binding). Authentication comes from external Keycloak at `https://auth.corp.site`; durable job state and results live in PostgreSQL; local or object storage is used only for audio working files and model caches.
 
 ```mermaid
 flowchart TB
@@ -177,7 +177,7 @@ npm run models:model-py  # pre-cache Python ASR/diarization models
 
 The production MVP uses direct OIDC auth:
 
-- The Next.js app signs users in through Keycloak at `https://auth.menfin.ru/realms/<realm>`.
+- The Next.js app signs users in through Keycloak at `https://auth.corp.site/realms/<realm>`.
 - API services validate `Authorization: Bearer <token>` directly against Keycloak issuer/JWKS.
 - `/healthz` remains unauthenticated for health checks.
 - Every `/v1/*` route is authenticated.
@@ -188,10 +188,10 @@ Recommended env names:
 
 ```text
 AUTH_ENABLED=true
-KEYCLOAK_ISSUER_URL=https://auth.menfin.ru/realms/<realm>
+KEYCLOAK_ISSUER_URL=https://auth.corp.site/realms/<realm>
 KEYCLOAK_AUDIENCE=<api-client-id>
 AUTH_ADMIN_ROLES=audioscratch-admin
-AUTH_KEYCLOAK_ISSUER=https://auth.menfin.ru/realms/<realm>
+AUTH_KEYCLOAK_ISSUER=https://auth.corp.site/realms/<realm>
 AUTH_KEYCLOAK_ID=<nextjs-client-id>
 AUTH_KEYCLOAK_SECRET=<nextjs-client-secret>
 AUTH_SECRET=<strong-session-secret>
@@ -266,7 +266,7 @@ For "persist all results", do not delete completed job rows after audio retentio
 
 ## Portal Integration
 
-The production MVP remains a standalone Next.js application. Prepare the dashboard to be mounted under a stable path on `https://portal.menfin.ru`, such as `/audio` or `/apps/audio`.
+The production MVP remains a standalone Next.js application. Prepare the dashboard to be mounted under a stable path on `https://portal.corp.site`, such as `/audio` or `/apps/audio`.
 
 - If the portal is Next.js, use Next.js Multi-Zones so AudioScratch2 serves a route subtree under the portal domain.
 - If the portal is not Next.js, publish the standalone app behind `angie` and integrate at routing/auth boundaries first.
@@ -519,7 +519,7 @@ jobs
   status_message text
   progress_percent integer
   owner_subject text -- Keycloak sub
-  owner_issuer text -- https://auth.menfin.ru/realms/<realm>
+  owner_issuer text -- https://auth.corp.site/realms/<realm>
   owner_username text
   owner_email text
   owner_display_name text

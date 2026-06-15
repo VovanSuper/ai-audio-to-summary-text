@@ -52,7 +52,7 @@ These references were checked while preparing the project docs on 2026-04-24 and
 - LangGraph can be used without LangChain and is focused on durable execution, streaming, human-in-the-loop, and stateful workflow orchestration.
 - Ollama exposes `/api/chat` for local chat generation.
 - Next.js Route Handlers are available under the App Router `app` directory and are suitable for custom HTTP handlers, but heavy ML work should stay in backend workers.
-- Next.js Multi-Zones are the recommended future fit if `https://portal.menfin.ru` is a Next.js portal and AudioScratch2 should own a route subtree.
+- Next.js Multi-Zones are the recommended future fit if `https://portal.corp.site` is a Next.js portal and AudioScratch2 should own a route subtree.
 - Auth.js Keycloak provider expects OIDC issuer/client configuration and is a good fit for a confidential Next.js client.
 - Keycloak OIDC endpoints support direct API token validation against the issuer/JWKS.
 - TanStack Start is a full-stack React framework, not a microfrontend integration requirement; do not migrate only for portal embedding.

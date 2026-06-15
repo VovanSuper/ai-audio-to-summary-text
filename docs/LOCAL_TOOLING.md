@@ -240,10 +240,10 @@ Production auth settings should be provided by deployment secrets:
 
 ```text
 AUTH_ENABLED=true
-KEYCLOAK_ISSUER_URL=https://auth.menfin.ru/realms/<realm>
+KEYCLOAK_ISSUER_URL=https://auth.corp.site/realms/<realm>
 KEYCLOAK_AUDIENCE=<api-client-id>
 AUTH_ADMIN_ROLES=audioscratch-admin
-AUTH_KEYCLOAK_ISSUER=https://auth.menfin.ru/realms/<realm>
+AUTH_KEYCLOAK_ISSUER=https://auth.corp.site/realms/<realm>
 AUTH_KEYCLOAK_ID=<nextjs-client-id>
 AUTH_KEYCLOAK_SECRET=<nextjs-client-secret>
 AUTH_SECRET=<strong-session-secret>
