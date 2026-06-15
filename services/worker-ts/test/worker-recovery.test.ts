@@ -13,21 +13,27 @@ class FakePool {
 }
 
 class FakeRedis {
-  pushed: Array<[string, string]> = [];
-  removed: Array<[string, number, string]> = [];
-  items: string[] = [];
+  added: Array<{ stream: string; fields: Record<string, string> }> = [];
+  acked: Array<{ stream: string; group: string; id: string }> = [];
+  items: Array<{ id: string; payload: string }> = [];
 
-  async lPush(name: string, value: string) {
-    this.pushed.push([name, value]);
+  async xAdd(stream: string, _id: "*", fields: Record<string, string>) {
+    this.added.push({ stream, fields });
+    return `${this.added.length}-0`;
   }
 
-  async lRem(name: string, count: number, value: string) {
-    this.removed.push([name, count, value]);
+  async xAck(stream: string, group: string, id: string) {
+    this.acked.push({ stream, group, id });
+    return 1;
   }
 
-  async brPop(name: string, _timeout: number) {
-    const element = this.items.shift();
-    return element ? { key: name, element } : null;
+  async xReadGroup(_group: string, _consumer: string, streams: Array<{ key: string; id: string }>) {
+    const item = this.items.shift();
+    if (!item) return null;
+    return [{
+      name: streams[0].key,
+      messages: [{ id: item.id, message: { payload: item.payload } }]
+    }];
   }
 }
 
@@ -53,31 +59,49 @@ describe("worker recovery", () => {
     await expect(claimQueuedJob(pool, "job-1", "worker-1")).resolves.toBeNull();
   });
 
-  test("requeueStaleJobs pushes stale returned jobs once", async () => {
+  test("requeueStaleJobs republishes stale returned jobs to audio.jobs stream once", async () => {
     const pool = new FakePool();
     pool.queryResults.push({ rows: [{ id: "job-1" }] }, { rows: [] });
     const redis = new FakeRedis();
-    const queue = new RedisJobQueue(redis, "audio-jobs");
+    const queue = new RedisJobQueue(redis, "audio.jobs", "workers", "worker-1");
 
     await expect(requeueStaleJobs(pool, queue, 300)).resolves.toEqual(["job-1"]);
     await expect(requeueStaleJobs(pool, queue, 300)).resolves.toEqual([]);
 
-    expect(redis.pushed).toEqual([["audio-jobs", "job-1"]]);
+    expect(redis.added[0].stream).toBe("audio.jobs");
+    expect(JSON.parse(redis.added[0].fields.payload)).toEqual(expect.objectContaining({
+      job_id: "job-1",
+      stage: "queued",
+      idempotency_key: "job-1:queued:1"
+    }));
     expect(pool.calls[0].sql).toContain("heartbeat_at < now() - ($1::text)::interval");
     expect(pool.calls[0].sql).toContain("last_requeued_at = now()");
     expect(pool.calls[0].values).toEqual(["300 seconds"]);
   });
 
-  test("RedisJobQueue wraps Redis list operations", async () => {
+  test("RedisJobQueue consumes Redis Stream jobs and acks after removal", async () => {
     const redis = new FakeRedis();
-    redis.items.push("job-1");
-    const queue = new RedisJobQueue(redis, "audio-jobs");
+    redis.items.push({
+      id: "7-0",
+      payload: JSON.stringify({
+        schema_version: 1,
+        message_id: "message-1",
+        correlation_id: "correlation-1",
+        job_id: "job-1",
+        stage: "queued",
+        attempt: 1,
+        created_at: "2026-06-15T00:00:00.000Z",
+        idempotency_key: "job-1:queued:1",
+        payload: { type: "job.accepted" }
+      })
+    });
+    const queue = new RedisJobQueue(redis, "audio.jobs", "workers", "worker-1");
 
     await queue.enqueue("job-2");
     await expect(queue.dequeue(5)).resolves.toBe("job-1");
-    await queue.remove("job-3");
+    await queue.remove("job-1");
 
-    expect(redis.pushed).toEqual([["audio-jobs", "job-2"]]);
-    expect(redis.removed).toEqual([["audio-jobs", 0, "job-3"]]);
+    expect(redis.added[0].stream).toBe("audio.jobs");
+    expect(redis.acked).toEqual([{ stream: "audio.jobs", group: "workers", id: "7-0" }]);
   });
 });

@@ -7,8 +7,10 @@ export const jobStatuses = [
   "diarizing",
   "aligning",
   "summarizing",
+  "retrying",
   "completed",
   "failed",
+  "failed_resumable",
   "cancelled"
 ] as const;
 
@@ -30,13 +32,128 @@ export const percentByStatus: Record<(typeof jobStatuses)[number], number> = {
   diarizing: 60,
   aligning: 70,
   summarizing: 85,
+  retrying: 5,
   completed: 100,
   rejected: 100,
   failed: 100,
+  failed_resumable: 100,
   cancelled: 100
 };
 
 export type JobStatus = (typeof jobStatuses)[number];
+
+export const audioStreamNames = {
+  jobs: "audio.jobs",
+  mediaTasks: "audio.media.tasks",
+  mediaResults: "audio.media.results",
+  modelTasks: "audio.model.tasks",
+  modelResults: "audio.model.results",
+  events: "audio.events",
+  eventNotify: "audio.events.notify"
+} as const;
+
+export type PipelineStage = Extract<
+  JobStatus,
+  "queued" | "validating" | "normalizing" | "transcribing" | "diarizing" | "aligning" | "summarizing" | "retrying"
+>;
+
+export type StreamEnvelope<TPayload = unknown> = {
+  schema_version: 1;
+  message_id: string;
+  correlation_id: string;
+  job_id: string;
+  stage: PipelineStage;
+  attempt: number;
+  created_at: string;
+  idempotency_key: string;
+  payload: TPayload;
+};
+
+export type MediaPolicy = {
+  allowed_kinds: Array<"audio" | "video">;
+  max_duration_seconds: number;
+  target_audio: {
+    container: "wav";
+    sample_rate_hz: number;
+    channels: number;
+  };
+};
+
+export type MediaTaskMessage = {
+  type: "media.extract_wav";
+  input_storage_key: string;
+  policy: MediaPolicy;
+};
+
+export type MediaResultMessage = {
+  type: "media.result";
+  status: "ok" | "rejected" | "retryable_error";
+  media?: {
+    kind: "audio" | "video";
+    detected_format: string;
+    audio_codec: string;
+    duration_seconds: number;
+    normalized_storage_key: string;
+  };
+  error?: ResumableError;
+  warnings: JobEventPayload[];
+};
+
+export type ModelTaskMessage = {
+  type: "model.asr_diarize";
+  normalized_storage_key: string;
+  asr_model: string;
+  diarization_model: string;
+};
+
+export type ModelResultMessage = {
+  type: "model.result";
+  status: "ok" | "retryable_error" | "failed";
+  asr_json?: unknown;
+  diarization_json?: unknown;
+  error?: ResumableError;
+  warnings: JobEventPayload[];
+};
+
+export type ResumableError = {
+  code: string;
+  message: string;
+  transient: boolean;
+  resume_stage?: PipelineStage;
+  next_retry_at?: string;
+};
+
+export type JobEventPayload = {
+  severity: "info" | "warning" | "error";
+  code: string;
+  message: string;
+  data?: Record<string, unknown>;
+};
+
+export type CreateStreamEnvelopeInput<TPayload> = {
+  job_id: string;
+  stage: PipelineStage;
+  attempt: number;
+  payload: TPayload;
+  idempotency_key: string;
+  correlation_id?: string;
+  message_id?: string;
+  created_at?: string;
+};
+
+export function createStreamEnvelope<TPayload>(input: CreateStreamEnvelopeInput<TPayload>): StreamEnvelope<TPayload> {
+  return {
+    schema_version: 1,
+    message_id: input.message_id ?? crypto.randomUUID(),
+    correlation_id: input.correlation_id ?? crypto.randomUUID(),
+    job_id: input.job_id,
+    stage: input.stage,
+    attempt: input.attempt,
+    created_at: input.created_at ?? new Date().toISOString(),
+    idempotency_key: input.idempotency_key,
+    payload: input.payload
+  };
+}
 
 export type ApiError = {
   error: {

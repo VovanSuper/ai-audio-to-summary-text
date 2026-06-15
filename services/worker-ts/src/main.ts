@@ -17,7 +17,7 @@ import { processAudio } from "./pipeline.js";
 import { RedisJobQueue } from "./queue.js";
 
 const redisUrl = process.env.REDIS_URL ?? "redis://localhost:6379/0";
-const queueName = process.env.QUEUE_NAME ?? "audio-jobs";
+const queueName = process.env.QUEUE_NAME ?? "audio.jobs";
 const jobStaleAfterSeconds = Number(process.env.JOB_STALE_AFTER_SECONDS ?? "300");
 const workerId = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
@@ -27,13 +27,13 @@ function assertMockOnlyAtStartup(): void {
   const sum = (process.env.SUMMARY_PROVIDER ?? "mock").toLowerCase();
   const realProvider = (provider: string, name: string) =>
     provider !== "mock" && provider !== "none" && provider !== "disabled"
-      ? `${name}=${provider} is not supported in worker-ts; use worker-py via the typescript-prod profile for real inference.`
+      ? `${name}=${provider} is not supported by the legacy inline worker-ts pipeline; use model-py sidecar contracts for model inference.`
       : null;
   const errs = [realProvider(asr, "ASR_PROVIDER"), realProvider(dia, "DIARIZATION_PROVIDER"), realProvider(sum, "SUMMARY_PROVIDER")].filter(
     (e): e is string => Boolean(e)
   );
   if (errs.length > 0) {
-    log("worker.mock_only_violation", { errors: errs });
+    log("worker.inline_provider_violation", { errors: errs });
     throw new Error(errs.join(" "));
   }
 }
@@ -83,7 +83,7 @@ async function main(): Promise<void> {
   await ensureSchema();
   const redis = createClient({ url: redisUrl });
   await redis.connect();
-  const queue = new RedisJobQueue(redis, queueName);
+  const queue = new RedisJobQueue(redis, queueName, "workers", workerId);
   await requeueStaleJobs(pool, queue, jobStaleAfterSeconds);
   log("worker.ready", { queue: queueName });
   while (true) {
@@ -99,6 +99,7 @@ async function main(): Promise<void> {
     if (!jobId) continue;
     log("queue.received", { job_id: jobId, queue: queueName });
     await handleJob(jobId);
+    await queue.remove(jobId);
   }
 }
 

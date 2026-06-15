@@ -3,7 +3,7 @@ name: audioscratch2
 x-common-env: &common-env
   DATABASE_URL: ${DATABASE_URL:-postgres://${POSTGRES_USER:-audioscratch}:${POSTGRES_PASSWORD:-audioscratch}@postgres:5432/${POSTGRES_DB:-audioscratch}}
   REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-  QUEUE_NAME: ${QUEUE_NAME:-audio-jobs}
+  QUEUE_NAME: ${QUEUE_NAME:-audio.jobs}
 
 x-restart: &restart
   restart: unless-stopped
@@ -178,7 +178,7 @@ services:
         condition: service_healthy
 
   api-ts:
-    profiles: ["typescript", "typescript-prod"]
+    profiles: ["typescript", "typescript-prod", "control-plane"]
     <<: *restart
     build:
       context: .
@@ -206,7 +206,7 @@ services:
       retries: 5
 
   worker-ts:
-    profiles: ["typescript"]
+    profiles: ["typescript", "typescript-prod", "control-plane"]
     <<: *restart
     build:
       context: .
@@ -215,9 +215,9 @@ services:
       <<: *common-env
       STORAGE_ROOT: /data
       MAX_AUDIO_SECONDS: ${MAX_AUDIO_SECONDS:-7200}
-      # worker-ts is mock-only by design. Hardcode providers so dev:ts works
-      # even when .env.example (or user .env) sets real provider names. The
-      # worker asserts mock at startup and will crash otherwise.
+      # Sprint 1 keeps the legacy inline worker-ts pipeline in mock mode while
+      # the production conductor path is proven through media-ts/model-py
+      # stream contracts.
       ASR_PROVIDER: mock
       DIARIZATION_PROVIDER: mock
       DIARIZATION_SPEAKER_COUNT: ${DIARIZATION_SPEAKER_COUNT:-}
@@ -247,8 +247,44 @@ services:
       redis:
         condition: service_healthy
 
+  media-ts:
+    profiles: ["typescript", "typescript-prod", "control-plane"]
+    <<: *restart
+    build:
+      context: .
+      dockerfile: services/media-ts/Dockerfile
+    environment:
+      <<: *common-env
+      STORAGE_ROOT: /data
+      MEDIA_ALLOWED_KINDS: ${MEDIA_ALLOWED_KINDS:-audio}
+      MEDIA_MAX_DURATION_SECONDS: ${MEDIA_MAX_DURATION_SECONDS:-7200}
+      MEDIA_TARGET_SAMPLE_RATE_HZ: ${MEDIA_TARGET_SAMPLE_RATE_HZ:-16000}
+      MEDIA_TARGET_CHANNELS: ${MEDIA_TARGET_CHANNELS:-1}
+    volumes:
+      - audio-data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  model-py:
+    profiles: ["typescript", "typescript-prod", "control-plane"]
+    <<: *restart
+    build:
+      context: .
+      dockerfile: services/model-py/Dockerfile
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      MODEL_SIDECAR_MODE: ${MODEL_SIDECAR_MODE:-mock}
+    volumes:
+      - audio-data:/data
+      - hf-cache:${HF_HOME:-/models/huggingface}
+      - torch-cache:${TORCH_HOME:-/models/torch}
+    depends_on:
+      redis:
+        condition: service_healthy
+
   web:
-    profiles: ["python", "typescript", "typescript-prod"]
+    profiles: ["python", "typescript", "typescript-prod", "control-plane"]
     <<: *restart
     build:
       context: .

@@ -15,6 +15,10 @@ const schemaPath = resolve(here, "..", "..", "..", "packages", "db", "schema.sql
 
 export const schemaSql: string = readFileSync(schemaPath, "utf8");
 
-export async function ensureSchema(): Promise<void> {
-  await pool.query(schemaSql);
+export type Queryable = {
+  query(sql: string, values?: unknown[]): Promise<{ rows: any[]; rowCount?: number | null }>;
+};
+
+export async function ensureSchema(db: Queryable = pool): Promise<void> {
+  await db.query(schemaSql);
 }

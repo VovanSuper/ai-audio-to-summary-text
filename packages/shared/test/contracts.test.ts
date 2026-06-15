@@ -1,0 +1,85 @@
+import { describe, expect, test } from "vitest";
+
+import {
+  audioStreamNames,
+  createStreamEnvelope,
+  jobStatuses,
+  type MediaTaskMessage,
+  type ModelTaskMessage,
+  type StreamEnvelope
+} from "../src/contracts.js";
+
+describe("shared production contracts", () => {
+  test("defines canonical Redis Stream names for the vertical slice", () => {
+    expect(audioStreamNames).toEqual({
+      jobs: "audio.jobs",
+      mediaTasks: "audio.media.tasks",
+      mediaResults: "audio.media.results",
+      modelTasks: "audio.model.tasks",
+      modelResults: "audio.model.results",
+      events: "audio.events",
+      eventNotify: "audio.events.notify"
+    });
+  });
+
+  test("includes resumable production job states", () => {
+    expect(jobStatuses).toContain("retrying");
+    expect(jobStatuses).toContain("failed_resumable");
+  });
+
+  test("creates stream envelopes with the required idempotency fields", () => {
+    const envelope = createStreamEnvelope({
+      job_id: "11111111-1111-1111-1111-111111111111",
+      stage: "validating",
+      attempt: 2,
+      payload: { type: "media.extract_wav" },
+      idempotency_key: "11111111-1111-1111-1111-111111111111:validating:2"
+    });
+
+    expect(envelope).toEqual(expect.objectContaining({
+      schema_version: 1,
+      job_id: "11111111-1111-1111-1111-111111111111",
+      stage: "validating",
+      attempt: 2,
+      idempotency_key: "11111111-1111-1111-1111-111111111111:validating:2",
+      payload: { type: "media.extract_wav" }
+    }));
+    expect(envelope.message_id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(envelope.correlation_id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(Date.parse(envelope.created_at)).not.toBeNaN();
+  });
+
+  test("media and model task contracts carry policy and normalized input keys", () => {
+    const mediaTask: StreamEnvelope<MediaTaskMessage> = createStreamEnvelope({
+      job_id: "job-1",
+      stage: "validating",
+      attempt: 1,
+      idempotency_key: "job-1:media:1",
+      payload: {
+        type: "media.extract_wav",
+        input_storage_key: "uploads/job-1.bin",
+        policy: {
+          allowed_kinds: ["audio"],
+          max_duration_seconds: 7200,
+          target_audio: { container: "wav", sample_rate_hz: 16000, channels: 1 }
+        }
+      }
+    });
+
+    const modelTask: StreamEnvelope<ModelTaskMessage> = createStreamEnvelope({
+      job_id: "job-1",
+      stage: "transcribing",
+      attempt: 1,
+      idempotency_key: "job-1:model:1",
+      payload: {
+        type: "model.asr_diarize",
+        normalized_storage_key: "normalized/job-1.wav",
+        asr_model: "mock-asr",
+        diarization_model: "mock-diarization"
+      }
+    });
+
+    expect(mediaTask.payload.policy.target_audio.sample_rate_hz).toBe(16000);
+    expect(modelTask.payload.normalized_storage_key).toBe("normalized/job-1.wav");
+  });
+});

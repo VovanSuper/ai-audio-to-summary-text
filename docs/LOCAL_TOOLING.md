@@ -1,4 +1,6 @@
-# Local Tooling And Model Plan
+# Local Tooling, Production VM, And Model Plan
+
+This document separates local workstation benchmarking from the corporate production MVP target. The local workstation remains useful for development and GPU experiments; production is expected to run on a CPU-only corporate VM with external Keycloak and external PostgreSQL.
 
 ## Detected Local Tools
 
@@ -62,13 +64,13 @@ license: Apache 2.0
 
 ## LLM Recommendation
 
-Use `qwen3.5:4b` first on this workstation. The larger installed Qwen models need more available system memory than the current host can provide while Docker, ASR, and diarization are running. `qwen3.5:4b` loads successfully through host Ollama and is fast enough for the MVP summary path.
+Use `qwen3.5:4b` first for CPU-only production and local smoke tests. Larger Qwen models need more available system memory while Docker, ASR, and diarization are running. `qwen3.5:4b` loads successfully through host Ollama on the inspected workstation and is a practical MVP summary path.
 
 Expected tradeoff:
 
 - quality: acceptable for concise meeting/audio summaries
 - latency: practical on the RTX 3060 6 GB VRAM plus CPU split
-- memory: fits the active Docker plus ML worker setup more reliably than 27B/35B models
+- memory: fits the active Docker plus model sidecar setup more reliably than 27B/35B models
 
 Recommended LM Studio config:
 
@@ -130,7 +132,7 @@ Low-memory fallback:
 faster-whisper medium or small
 ```
 
-Initial CUDA settings for RTX 3060 6 GB:
+Initial CUDA settings for RTX 3060 6 GB local benchmarking:
 
 ```text
 ASR_PROVIDER=faster-whisper
@@ -140,13 +142,17 @@ ASR_BEAM_SIZE=5
 ASR_VAD_FILTER=true
 ```
 
-If CUDA memory fails:
+Production CPU-only settings:
 
 ```text
 ASR_DEVICE=cpu
 ASR_COMPUTE_TYPE=int8
-ASR_MODEL=medium
+ASR_MODEL=Systran/faster-whisper-medium
+ASR_CPU_THREADS=8
+ASR_BEAM_SIZE=1
 ```
+
+Use `Systran/faster-whisper-small` if throughput is more important than accuracy or if VM memory pressure is high. Benchmark `large-v3` only after the production worker pool is stable.
 
 ## Diarization Recommendation
 
@@ -168,7 +174,7 @@ DIARIZATION_ALIGNMENT_TOLERANCE_SECONDS=0.3
 HF_TOKEN=<token with accepted pyannote model terms>
 ```
 
-The checked-in `.env.prod` enables `DIARIZATION_PROVIDER=pyannote` but keeps `HF_TOKEN` blank so secrets are not stored in the repository. Provide `HF_TOKEN` from the shell, or make a local-only edit before running production jobs. For quick token-free smoke tests, temporarily set `DIARIZATION_PROVIDER=mock`.
+The checked-in `.env.example` keeps `HF_TOKEN` blank so secrets are not stored in the repository. Provide `HF_TOKEN` from the shell or a deployment secret store before running production jobs. For quick token-free smoke tests, temporarily set `DIARIZATION_PROVIDER=mock`.
 
 If CUDA memory is unstable, run diarization on CPU:
 
@@ -176,23 +182,73 @@ If CUDA memory is unstable, run diarization on CPU:
 DIARIZATION_DEVICE=cpu
 ```
 
+For the corporate CPU-only MVP, set `DIARIZATION_DEVICE=cpu` from the start.
+
+## Production CPU-Only VM Profile
+
+Target load:
+
+- 10-20 authenticated dashboard users.
+- 2-3 concurrent CPU-only ML jobs.
+- Additional jobs stay queued.
+- External PostgreSQL stores jobs, ownership, statuses, transcripts, summaries, and metadata.
+
+Recommended profile:
+
+```text
+CPU:      32-48 vCPU
+RAM:      128-192 GB
+Storage:  500 GB fast SSD/NVMe to start; 1 TB only for longer audio retention, local model experiments, or multiple cache generations
+Workers:  2-3 Python model sidecar containers
+ASR:      small/medium faster-whisper, CPU int8
+Diarize:  pyannote CPU
+LLM:      qwen3.5:4b or another small quantized model with concurrency capped to 1-2
+```
+
+Smaller viable profile:
+
+```text
+CPU:      24-32 vCPU
+RAM:      96-128 GB
+Storage:  300-500 GB SSD
+Workers:  cap at 2
+ASR:      small or medium, CPU int8
+```
+
+Local storage expectations when PostgreSQL is external:
+
+- Docker images and build layers: 30-80 GB.
+- Hugging Face/Torch caches: 30-100 GB.
+- Local Ollama model cache if used: 10-50+ GB.
+- Audio working files: usually modest if uploads and normalized WAV files are removed after a short retention window.
+
+For persisted results, keep DB rows indefinitely and clean only audio artifacts after retention. A 2-hour normalized mono 16 kHz WAV is about 230 MB, so audio storage pressure mostly comes from retention duration and queue size, not from active concurrency alone.
+
 ## Runtime Scripts
 
-Development scripts use mock providers:
+One stack, no runtime profiles. Development uses mock providers; production uses `.env`:
 
 ```powershell
-npm run dev:py
-npm run dev:ts
+npm run dev    # api + worker + media + ml, mock providers (.env.example)
+npm run prod   # api + worker + media + ml, real providers (.env)
+npm run models:model-py  # pre-cache the Python ASR/diarization models
 ```
 
-Production scripts use `.env.prod`:
+`dev` and `prod` both bring up the full set of services: the Fastify API, the TypeScript orchestrator, the TypeScript media/ingest service, and the Python model sidecar. Only `services/model-py` carries Python ASR/diarization/model-cache dependencies (faster-whisper, pyannote, PyTorch, CTranslate2). FFmpeg validation/normalization and LLM summarization run in TypeScript (the media service and orchestrator respectively), so they are not part of the Python image. Scale model throughput with `docker compose up --scale model-py=N` (cap at 2-3 for the CPU MVP).
 
-```powershell
-npm run prod:py
-npm run prod:ts
+Production auth settings should be provided by deployment secrets:
+
+```text
+AUTH_ENABLED=true
+KEYCLOAK_ISSUER_URL=https://auth.menfin.ru/realms/<realm>
+KEYCLOAK_AUDIENCE=<api-client-id>
+AUTH_ADMIN_ROLES=audioscratch-admin
+AUTH_KEYCLOAK_ISSUER=https://auth.menfin.ru/realms/<realm>
+AUTH_KEYCLOAK_ID=<nextjs-client-id>
+AUTH_KEYCLOAK_SECRET=<nextjs-client-secret>
+AUTH_SECRET=<strong-session-secret>
+DATABASE_URL=<external-postgres-url>
 ```
-
-`prod:py` runs the Python API and Python worker. `prod:ts` runs the TypeScript API and Python worker, so the API implementation can be compared while both production paths use the same real faster-whisper, pyannote, FFmpeg, and selected local LLM processing stack.
 
 ## Docker GPU Notes
 
