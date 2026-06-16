@@ -49,6 +49,16 @@ flowchart TB
 
 **Legend** — `*.tasks` arrows dispatch work to a sidecar; `*.results` arrows return data to the orchestrator. Only `worker-ts` writes PostgreSQL; `media-ts` and `model-py` are DB-free (they exchange data over streams and the shared volume). Dashed = auth / event wakeups.
 
+Centered on the orchestrator, the message bus topology — consumer groups, paired task/result streams, and dead-letter routing — looks like this:
+
+![AudioScratch2 Redis Streams message bus: api-ts produces audio.jobs; worker-ts orchestrates media-ts and model-py over task/result streams; poison messages park in audio.*.dlq](diagrams/redis-streams-bus.svg)
+
+`worker-ts` is the hub: it consumes `audio.jobs`, dispatches `audio.media.tasks` / `audio.model.tasks`, consumes the matching `*.results` streams, and emits `audio.events.notify`. Every edge is a durable Redis Stream — see [Bus Configuration](#bus-configuration) for how the bus is configured.
+
+Job **state**, **per-service progress**, and **UI notifications** flow end to end as follows — see [Progress Reporting And UI Notifications](#progress-reporting-and-ui-notifications) for the detail:
+
+![Job lifecycle with the owning service and progress percent per status; model-py streaming incremental progress to worker-ts as the sole Postgres writer; and the dashboard polling with the browser open versus the pipeline running on regardless with the browser closed](diagrams/job-progress-flow.svg)
+
 Service responsibilities in detail:
 
 ```text
@@ -306,6 +316,24 @@ The pipeline is one `jobs` row driven across services over a Redis Streams bus. 
 
 Because every transition is written to PostgreSQL by `worker-ts`, the orchestrator branches on status when it reads a job (`queued` to dispatch media; media result to dispatch model; model result to align and summarize). Streams carry work and results; recovery is a re-dispatch based on DB state and idempotency keys.
 
+## Bus Configuration
+
+Bus settings fall into three tiers with different lifecycles. Keep them separate rather than collapsing addresses, ports, and channel IDs into one env bag — they do not change together.
+
+| Tier | Examples | Where it lives | Per-environment? |
+| --- | --- | --- | --- |
+| **Contract** | stream names, consumer-group names, `.dlq` suffix, stage→stream routing, envelope schema (`schema_version`, `message_id`, `idempotency_key`) | `packages/shared` constants (`audioStreamNames`, `deadLetterStreamNames`) | No — identical in every deployment |
+| **Connection** | `REDIS_URL`, host/port, credentials, TLS | one typed config loader, read from env **once** at boot | Yes |
+| **Runtime tuning** | block timeout, batch `COUNT`, `maxDeliveries`, consumer instance id, `JOB_STALE_AFTER_SECONDS` | same config loader | Yes |
+
+Guidelines:
+
+- **Channel IDs are contract, not deployment config.** Do not make stream names env-tunable: divergent names silently split producers from consumers with no error. `QUEUE_NAME` is the lone historical exception and should converge on the canonical `audio.jobs` from `audioStreamNames`.
+- **Load and validate connection + tuning settings once.** A single typed loader that fails fast at boot on a missing or malformed `REDIS_URL` is preferable to each service re-reading `process.env` with its own (and currently divergent) defaults.
+- **Consumer groups.** `workers` (`worker-ts` on `audio.jobs` and the `*.results` streams), `media` (`media-ts` on `audio.media.tasks`), `models` (`model-py` on `audio.model.tasks`). Each group is bootstrapped idempotently at service startup; multiple instances of a service share a group to spread load.
+- **Dead-letter routing.** `RedisStreamsBus.handleMessage` parks a message in `${stream}.dlq` once its delivery count reaches `maxDeliveries` (default 3) and acks the original, so the consumer group's pending list does not grow unbounded. Dead-letter events are persisted as warnings in `job_events`.
+- **`audio.events.notify` is the one true pub/sub channel** — a best-effort live wakeup for dashboards. Losing a notify message is harmless because PostgreSQL remains the source of truth and the dashboard can always poll.
+
 ## Worker Responsibilities
 
 The orchestrator owns the pipeline state machine; the media and model sidecars own only their bounded stages.
@@ -334,6 +362,53 @@ Each state transition should write:
 - machine-readable error code when failed
 - human-readable error message
 - `resume_stage` and `attempt_count` for retry/resume bookkeeping
+
+## Progress Reporting And UI Notifications
+
+Each status in the state machine above is owned by exactly one service, and the user sees a monotonically increasing progress percent as the job moves through them:
+
+| Status | Owner | Progress | Notes |
+| --- | --- | --- | --- |
+| `queued` | api-ts | 0% | created at upload, bound to the owner |
+| `validating` → `normalizing` | media-ts | ~5% → ~25% | one coarse `media.result`; `rejected` on permanently bad media |
+| `transcribing` | model-py | **45–59%** | long-running ASR; the only band currently codified (`formatAsrProgress`) |
+| `diarizing` | model-py | ~60–75% | long-running diarization + speaker segmentation |
+| `aligning` → `summarizing` | worker-ts | ~85% → ~92% | word↔speaker alignment, then local-LLM summary |
+| `completed` | worker-ts | 100% | final transcript + summary persisted |
+
+### How the long-running stages report progress
+
+The slow stages (`transcribing`, `diarizing`) run in `model-py`, which does **not** connect to PostgreSQL. So instead of writing state directly, it reports **incremental** progress back to the orchestrator rather than only a terminal result:
+
+1. `worker-ts` dispatches `audio.model.tasks` (`model.asr_diarize`).
+2. While working, `model-py` emits periodic progress envelopes on `audio.model.results` — `{ stage, percent, completed_seconds }` every few seconds — and finally a `model.result` with `asr_json` + `diarization_json`.
+3. `worker-ts` is the **sole PostgreSQL writer**. It maps each progress tick to `setStatus(status, progress_percent, status_message)` and refreshes `heartbeat_at` / `attempt_count`.
+
+The heartbeat does double duty: it refreshes `jobs.heartbeat_at` (DB liveness, which drives the stale-job requeue sweep) **and** keeps the in-flight stream message from being reclaimed by `XAUTOCLAIM` while a legitimately slow stage is still running. `media-ts` is coarser — its stage is short, so it publishes a single `media.result` rather than a progress stream.
+
+> Current state: `model-py` is a stub (`model.ready` + heartbeat only), and `worker-ts` runs the pipeline inline, computing the ASR band via `formatAsrProgress`. The streaming sidecar described here is the target; the orchestrator-as-sole-writer contract already holds.
+
+### What the user sees
+
+The dashboard never talks to Redis or the workers — it reads job state from PostgreSQL through `api-ts` (`GET /v1/audio-jobs/{id}`, `/latest-active`, `/{id}/result`).
+
+- **Browser open.** The client polls `GET /v1/audio-jobs/{id}` (no-store) with exponential backoff — base `1.2s`, doubling to a `8s` cap, plus jitter — for up to 30 minutes. Each poll redraws the live progress bar and status text; on `status=completed` it fetches `/{id}/result` and renders the transcript + structured summary. This gives a near-real-time feel without holding a socket open.
+- **Browser closed, refreshed, or navigated away.** Processing is entirely server-side and PostgreSQL is authoritative, so **nothing pauses and nothing is cancelled** — the pipeline runs to completion regardless of any connected client. When the user returns, the dashboard mount calls `GET /v1/audio-jobs/latest-active`; if an in-flight job exists it is restored and polling resumes from current DB state, and any finished jobs appear in the dashboard list with their transcript + summary.
+
+The `audio.events.notify` pub/sub channel is a designed-but-optional live wakeup to push UI refreshes without polling; because PostgreSQL is the source of truth, a dropped wakeup is harmless and the current dashboard relies on polling.
+
+### Event and warning notifications (users vs admins)
+
+Progress (above) answers *"where is my job?"*. A second, distinct plane answers *"what's noteworthy or went wrong?"* — operational events and warnings — and this is where the user/admin distinction lives.
+
+![Event and warning fan-out: worker-ts persists severity-tagged events to job_events and audio.events; api-ts serves them at GET /v1/events with owner-scoped filtering so a normal user sees only their own job events while an admin requesting scope=all also sees other users' and system-wide events](diagrams/event-notifications.svg)
+
+1. **Producers.** `worker-ts` is the sole event writer. It persists severity-tagged (`info` / `warning` / `error`) events for mock-provider-in-prod, provider-unreachable, OOM/resource pressure, each retry, dead-letter, stale requeue, and `failed_resumable`. `media-ts` and `model-py` surface warnings inside their result messages; `worker-ts` writes them to `job_events`.
+2. **Persistence.** Each event is a `job_events` row (`severity`, `code`, `message`, `data`, nullable `job_id`) and is mirrored to the durable `audio.events` stream. A **`NULL` `job_id` marks a system-wide warning** (not tied to one user's job). PostgreSQL is authoritative; `audio.events.notify` is only an optional wakeup.
+3. **The gate — owner scoping.** `GET /v1/events?scope=mine|all` computes `all = isAdmin && scope === "all"` and joins `job_events → jobs`, filtering on `owner_subject`:
+   - **Normal user** → only events for jobs they own. System-wide events (`job_id = NULL`, so no matching `owner_subject`) and other users' events are invisible. Passing `scope=all` without the admin role is silently downgraded — no privilege escalation.
+   - **Admin with `scope=all`** → the owner filter is dropped, so the admin warnings panel sees own + other users' + system-wide events. This is the operations view (retries, dead-letters, stale requeues, provider failures, mock-in-prod).
+4. **Delivery.** Same poll model as progress — the dashboard re-fetches `/v1/events`; `audio.events.notify` just nudges it to refetch sooner. A user additionally sees their own job's `summary.warnings` rendered inline in the result view.
 
 ## Failure Classification, Retries, And Warnings
 

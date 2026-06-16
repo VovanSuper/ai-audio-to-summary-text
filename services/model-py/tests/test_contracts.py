@@ -47,3 +47,15 @@ def test_retryable_resource_failure_result_is_transient():
         "transient": True,
         "resume_stage": "diarizing",
     }
+
+
+def test_parse_tcp_endpoint_uses_default_redis_port():
+    from model_sidecar.__main__ import parse_tcp_endpoint
+
+    assert parse_tcp_endpoint("redis://redis/0", default_port=6379) == ("redis", 6379)
+
+
+def test_parse_tcp_endpoint_reads_explicit_redis_port():
+    from model_sidecar.__main__ import parse_tcp_endpoint
+
+    assert parse_tcp_endpoint("redis://redis:6380/0", default_port=6379) == ("redis", 6380)

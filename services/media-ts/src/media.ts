@@ -1,4 +1,6 @@
-import type { MediaPolicy, MediaResultMessage } from "@audioscratch/shared/src/contracts.js";
+import { defaultMediaPolicy, type MediaPolicy, type MediaResultMessage } from "@audioscratch/shared/src/contracts.js";
+
+export { defaultMediaPolicy };
 
 export type MediaProbe = {
   kind: "audio" | "video";
@@ -9,16 +11,6 @@ export type MediaProbe = {
 
 export type WavExtractor = {
   extractWav(inputStorageKey: string, jobId: string, probe: MediaProbe): Promise<string>;
-};
-
-export const defaultMediaPolicy: MediaPolicy = {
-  allowed_kinds: ["audio"],
-  max_duration_seconds: 7200,
-  target_audio: {
-    container: "wav",
-    sample_rate_hz: 16000,
-    channels: 1
-  }
 };
 
 export type CreateMediaResultInput = {

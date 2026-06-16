@@ -1,16 +1,16 @@
-# Graph Report - AudioScratch2  (2026-06-15)
+# Graph Report - AudioScratch2  (2026-06-16)
 
 ## Corpus Check
-- 108 files · ~53,996 words
+- 116 files · ~64,708 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1127 nodes · 1841 edges · 80 communities (63 shown, 17 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 103 edges (avg confidence: 0.76)
+- 1195 nodes · 1964 edges · 91 communities (72 shown, 19 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 105 edges (avg confidence: 0.76)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a55f8204`
+- Built from commit: `01659d3e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -43,7 +43,6 @@
 - [[_COMMUNITY_Community 25|Community 25]]
 - [[_COMMUNITY_Community 26|Community 26]]
 - [[_COMMUNITY_Community 27|Community 27]]
-- [[_COMMUNITY_Community 28|Community 28]]
 - [[_COMMUNITY_Community 29|Community 29]]
 - [[_COMMUNITY_Community 30|Community 30]]
 - [[_COMMUNITY_Community 31|Community 31]]
@@ -66,6 +65,7 @@
 - [[_COMMUNITY_Community 48|Community 48]]
 - [[_COMMUNITY_Community 49|Community 49]]
 - [[_COMMUNITY_Community 50|Community 50]]
+- [[_COMMUNITY_Community 51|Community 51]]
 - [[_COMMUNITY_Community 52|Community 52]]
 - [[_COMMUNITY_Community 53|Community 53]]
 - [[_COMMUNITY_Community 54|Community 54]]
@@ -89,10 +89,21 @@
 - [[_COMMUNITY_Community 72|Community 72]]
 - [[_COMMUNITY_Community 73|Community 73]]
 - [[_COMMUNITY_Community 74|Community 74]]
+- [[_COMMUNITY_Community 80|Community 80]]
+- [[_COMMUNITY_Community 81|Community 81]]
+- [[_COMMUNITY_Community 82|Community 82]]
+- [[_COMMUNITY_Community 83|Community 83]]
+- [[_COMMUNITY_Community 84|Community 84]]
+- [[_COMMUNITY_Community 85|Community 85]]
+- [[_COMMUNITY_Community 86|Community 86]]
+- [[_COMMUNITY_Community 87|Community 87]]
+- [[_COMMUNITY_Community 88|Community 88]]
+- [[_COMMUNITY_Community 89|Community 89]]
+- [[_COMMUNITY_Community 90|Community 90]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `RedisJobQueue` - 30 edges
-2. `Architecture` - 22 edges
+1. `RedisJobQueue` - 29 edges
+2. `Architecture` - 24 edges
 3. `process_audio()` - 21 edges
 4. `Architecture Decisions` - 21 edges
 5. `compilerOptions` - 19 edges
@@ -116,6 +127,8 @@
 
 ## Import Cycles
 - 1-file cycle: `services/api-py/app/main.py -> services/api-py/app/main.py`
+- 3-file cycle: `services/api-py/app/main.py -> services/worker-py/worker/main.py -> services/worker-py/worker/job_repository.py -> services/api-py/app/main.py`
+- 3-file cycle: `services/api-py/app/main.py -> services/worker-py/worker/main.py -> services/worker-py/worker/model_cache.py -> services/api-py/app/main.py`
 
 ## Hyperedges (group relationships)
 - **Redis Streams task/result pipeline handoff** — docs_architecture_worker_ts, docs_architecture_media_ts, docs_architecture_model_py, docs_architecture_redis_streams_bus [EXTRACTED 0.95]
@@ -132,15 +145,15 @@
 - **Audio Job Upload & Status Screen** — components_audio_job_client_audiojobclient, ui_card_card, ui_button_button, ui_progress_progress [INFERRED 0.85]
 - **Audio Job API Contract Schema** — src_contracts_audiojobcreated, src_contracts_audiojobstatus, src_contracts_audiojobresult, src_contracts_summary, src_contracts_transcriptsegment [INFERRED 0.85]
 
-## Communities (80 total, 17 thin omitted)
+## Communities (91 total, 19 thin omitted)
 
 ### Community 0 - "Community 0"
-Cohesion: 0.06
-Nodes (83): bytes, Any, float, str, Any, int, Path, str (+75 more)
+Cohesion: 0.25
+Nodes (26): Any, bool, int, str, test_ollama_json_helpers_strip_fences_and_normalize_contract(), add_summary_warning(), as_text(), as_text_list() (+18 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.07
-Nodes (51): connect(), parse_json(), artifact_storage_keys(), create_audio_job(), delete_audio_job(), _enforce_upload_rate_limit(), error_response(), get_audio_job() (+43 more)
+Cohesion: 0.06
+Nodes (71): connect(), parse_json(), artifact_storage_keys(), create_audio_job(), delete_audio_job(), _enforce_upload_rate_limit(), error_response(), get_audio_job() (+63 more)
 
 ### Community 2 - "Community 2"
 Cohesion: 0.09
@@ -148,23 +161,23 @@ Nodes (49): groupWordsBySpeaker(), normalizeSpeaker(), assertMockOnly(), MediaRe
 
 ### Community 3 - "Community 3"
 Cohesion: 0.06
-Nodes (62): Single source of truth for the AudioScratch2 database schema.  The SQL file li, Protocol, Any, bool, int, object, str, UUID (+54 more)
+Nodes (40): RedisLike, Protocol, Any, bool, int, object, str, UUID (+32 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.10
-Nodes (20): RateLimitCheckResult, SlidingWindowRateLimiter, allowedOrigins, artifactStorageKeys(), buildServer(), BuildServerOptions, enforceUploadRateLimit(), error() (+12 more)
+Cohesion: 0.05
+Nodes (34): healthz(), ensureSchema(), here, schemaPath, schemaSql, ensureSchema(), here, pool (+26 more)
 
 ### Community 5 - "Community 5"
-Cohesion: 0.29
-Nodes (19): pool, ensureSchema, activeWorkerStatuses, claimQueuedJob(), JobQueue, log(), markCompleted(), markFailed() (+11 more)
+Cohesion: 0.08
+Nodes (32): pool, RedisJobQueue, ensureSchema, activeWorkerStatuses, claimQueuedJob(), JobQueue, log(), markCompleted() (+24 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.13
-Nodes (12): initialJobState, JobAction, JobState, Props, statusTranslations, UploadPhase, CardContent, CardDescription (+4 more)
+Cohesion: 0.11
+Nodes (15): initialJobState, JobAction, JobState, Props, statusTranslations, UploadPhase, Button, ButtonProps (+7 more)
 
 ### Community 7 - "Community 7"
-Cohesion: 0.19
-Nodes (12): devDependencies, postcss, tailwindcss, @tailwindcss/postcss, @types/node, @types/react, @types/react-dom, typescript (+4 more)
+Cohesion: 0.25
+Nodes (8): devDependencies, postcss, tailwindcss, @tailwindcss/postcss, @types/node, @types/react, @types/react-dom, typescript
 
 ### Community 8 - "Community 8"
 Cohesion: 0.06
@@ -175,44 +188,44 @@ Cohesion: 0.06
 Nodes (30): For --cluster-only, For git commit hook, For /graphify add, For /graphify explain, For /graphify path, For /graphify query, For native CLAUDE.md integration, For --update (incremental re-extraction) (+22 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.09
-Nodes (15): RedisLike, int, object, str, FakeAcquire, FakeConnection, FakePool, FakeRedis (+7 more)
+Cohesion: 0.12
+Nodes (17): FakeAcquire, FakeConnection, FakePool, _has_event(), test_cleanup_old_jobs_handles_null_metadata(), test_cleanup_old_jobs_returns_storage_keys_for_each_deleted_row(), test_warn_default_password_in_production_passes_in_dev(), test_warn_default_password_in_production_passes_with_strong_password() (+9 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.07
-Nodes (30): compilerOptions, module, moduleResolution, outDir, skipLibCheck, strict, target, types (+22 more)
+Cohesion: 0.05
+Nodes (38): compilerOptions, module, moduleResolution, outDir, skipLibCheck, strict, target, types (+30 more)
 
 ### Community 12 - "Community 12"
-Cohesion: 0.12
-Nodes (20): dependencies, fastify, @fastify/cors, @fastify/multipart, pg, redis, devDependencies, @types/node (+12 more)
+Cohesion: 0.21
+Nodes (12): name, private, type, version, main, name, private, scripts (+4 more)
 
 ### Community 13 - "Community 13"
 Cohesion: 0.11
 Nodes (18): dependencies, @audioscratch/shared, pg, redis, devDependencies, @types/node, @types/pg, typescript (+10 more)
 
 ### Community 14 - "Community 14"
-Cohesion: 0.18
-Nodes (20): Any, bool, float, int, Path, str, _install_fake_faster_whisper(), test_faster_whisper_model_is_singleton_with_same_options() (+12 more)
+Cohesion: 0.26
+Nodes (15): Any, bool, float, int, Path, str, test_format_asr_progress_reports_elapsed_time_without_completed_audio(), _faster_whisper_cache_key() (+7 more)
 
 ### Community 15 - "Community 15"
-Cohesion: 0.29
-Nodes (6): private, engines, node, name, private, workspaces
+Cohesion: 0.33
+Nodes (5): engines, node, name, private, workspaces
 
 ### Community 16 - "Community 16"
 Cohesion: 0.14
 Nodes (7): _FakeAcquiredConnection, _FakePool, _FakeQueue, Regression test: STAGE_TO_ERROR_CODE and INTERNAL_ERROR must be     importable, When process_audio raises a RuntimeError during transcribing, the job     must, test_handle_job_marks_failed_with_stage_specific_error_code(), test_worker_main_exposes_stage_error_constants()
 
 ### Community 17 - "Community 17"
-Cohesion: 0.09
-Nodes (10): RedisJobQueue, RedisJobQueue, RedisLike, normalizeStreamRead(), RedisLike, RedisStreamMessage, RedisStreamRead, FakeRedis (+2 more)
+Cohesion: 0.14
+Nodes (22): buildIssuePayload(), collectPlannedIssues(), encodeProjectId(), ensureLabels(), ensureMilestones(), GitLabClient, loadEnvFile(), loadPlan() (+14 more)
 
 ### Community 18 - "Community 18"
 Cohesion: 0.21
 Nodes (12): audio.media.results stream, audio.media.tasks stream, DbMediaPolicy (future), EnvMediaPolicy, FFmpeg / ffprobe, media-ts (media/ingest service), MediaExtractor seam, MediaPolicy seam (+4 more)
 
 ### Community 19 - "Community 19"
-Cohesion: 0.22
-Nodes (12): devDependencies, typescript, vitest, main, name, private, scripts, test (+4 more)
+Cohesion: 0.53
+Nodes (4): name, private, type, version
 
 ### Community 20 - "Community 20"
 Cohesion: 0.09
@@ -239,32 +252,28 @@ Cohesion: 0.20
 Nodes (10): audio.model.results stream, model-py (Python ASR/diarization sidecar), Shared storage (uploads + WAV), ADR-006 Use faster-whisper for ASR, ADR-007 Use pyannote for diarization, CPU-only production VM profile, faster-whisper repository, pyannote speaker-diarization-community-1 (+2 more)
 
 ### Community 26 - "Community 26"
-Cohesion: 0.20
-Nodes (9): compilerOptions, module, moduleResolution, outDir, skipLibCheck, strict, target, types (+1 more)
+Cohesion: 0.47
+Nodes (4): runHealthcheck(), checkTcpEndpoint(), parseTcpEndpoint(), TcpEndpoint
 
 ### Community 27 - "Community 27"
 Cohesion: 0.25
 Nodes (9): Error Codes, POST /v1/audio-jobs/{id}/resume, audioscratch-admin role, Auth Boundary, Auto-retry then failed_resumable recovery, Failure classification (transient vs permanent), AUTH_MODE=trusted-proxy (future), ADR-010 External Keycloak direct OIDC (+1 more)
-
-### Community 28 - "Community 28"
-Cohesion: 0.22
-Nodes (8): compilerOptions, declaration, module, moduleResolution, skipLibCheck, strict, target, include
 
 ### Community 29 - "Community 29"
 Cohesion: 0.29
 Nodes (7): Job state machine, jobs table, ADR-001 Deterministic pipeline for MVP, ADR-002 No LangChain in MVP, packages/db (schema/migration owner), Deterministic processing pipeline, No LangChain for MVP
 
 ### Community 30 - "Community 30"
-Cohesion: 0.14
-Nodes (8): createStreamEnvelope(), defaultMediaPolicy, OrchestratorDb, OrchestratorPublisher, WorkerOrchestrator, WorkerOrchestratorOptions, FakeDb, FakePublisher
+Cohesion: 0.16
+Nodes (6): OrchestratorDb, OrchestratorPublisher, WorkerOrchestrator, WorkerOrchestratorOptions, FakeDb, FakePublisher
 
 ### Community 31 - "Community 31"
-Cohesion: 0.10
-Nodes (20): Architecture, ASR, Audio Normalization (`services/media-ts`), Backend Responsibilities, Container Layout, Dashboard API, Database Model, Diarization (+12 more)
+Cohesion: 0.08
+Nodes (25): Architecture, ASR, Audio Normalization (`services/media-ts`), Backend Responsibilities, Bus Configuration, Container Layout, Dashboard API, Database Model (+17 more)
 
 ### Community 32 - "Community 32"
-Cohesion: 0.14
-Nodes (20): scripts, dev, dev:py, dev:ts, docker:config, down:all, lint, models:model-py (+12 more)
+Cohesion: 0.13
+Nodes (21): scripts, dev, dev:py, dev:ts, docker:config, down:all, lint, models:model-py (+13 more)
 
 ### Community 33 - "Community 33"
 Cohesion: 0.12
@@ -275,8 +284,8 @@ Cohesion: 0.40
 Nodes (5): Local LLM provider (Ollama / OpenAI-compatible), ADR-008 Use host Ollama first, LM Studio OpenAI-compatible endpoint, qwen3.5:4b summary model recommendation, Structured LLM summary schema
 
 ### Community 38 - "Community 38"
-Cohesion: 0.12
-Nodes (15): dependencies, @audioscratch/shared, devDependencies, @types/node, typescript, vitest, name, private (+7 more)
+Cohesion: 0.18
+Nodes (10): Configure Environment, Create Issues, Create Missing Labels And Milestones, Custom Backlog File, Dry Run, Find The Project ID, Prerequisites, Safety Notes (+2 more)
 
 ### Community 42 - "Community 42"
 Cohesion: 0.67
@@ -287,8 +296,8 @@ Cohesion: 0.40
 Nodes (4): hooks, PreToolUse, python.analysis.extraPaths, python.defaultInterpreterPath
 
 ### Community 47 - "Community 47"
-Cohesion: 0.17
-Nodes (13): activeJobStatuses, ApiError, audioStreamNames, CreateStreamEnvelopeInput, JobEventPayload, jobStatuses, MediaPolicy, MediaResultMessage (+5 more)
+Cohesion: 0.14
+Nodes (20): activeJobStatuses, ApiError, AudioJobListItem, CreateStreamEnvelopeInput, deadLetterStreamNames, defaultMediaPolicy, JobEventPayload, jobEventSeverities (+12 more)
 
 ### Community 49 - "Community 49"
 Cohesion: 0.14
@@ -298,25 +307,29 @@ Nodes (13): API Design, Authentication And Authorization, Base URL, DELETE /v1/a
 Cohesion: 0.14
 Nodes (13): Architecture At A Glance, AudioScratch2, Documentation Map, Features, GitHub Flow, Mock development (no model downloads), Portal Integration Direction, Production MVP Environment (+5 more)
 
+### Community 51 - "Community 51"
+Cohesion: 0.17
+Nodes (11): Definition Of Done, Definition Of Ready, Delivery Constraint, Delivery Strategy, Delivery Visualization, Implemented Day 01 Baseline, Import Mapping, Parallel Work Assumptions (+3 more)
+
 ### Community 52 - "Community 52"
-Cohesion: 0.16
-Nodes (4): ApiDb, ApiRedis, FakeDb, FakeRedis
+Cohesion: 0.13
+Nodes (15): bytes, Any, float, test_detect_audio_signature_accepts_modern_audio_headers(), test_detect_audio_signature_rejects_plain_text_disguised_as_audio(), test_mock_summary_uses_russian_transcript_and_speaker_notes(), test_openai_compatible_summary_retries_once_after_invalid_json(), test_openai_compatible_summary_uses_lm_studio_chat_completions() (+7 more)
 
 ### Community 54 - "Community 54"
 Cohesion: 0.23
 Nodes (12): Page(), AudioJobClient(), jobReducer(), jobs table, SCHEMA_SQL, AudioJobCreated, AudioJobResult, AudioJobStatus (+4 more)
 
 ### Community 55 - "Community 55"
-Cohesion: 0.24
-Nodes (10): ensureSchema(), here, schemaPath, schemaSql, ensureSchema(), here, pool, schemaPath (+2 more)
+Cohesion: 0.27
+Nodes (12): Any, float, str, test_assign_speakers_to_words_marks_unknown_without_overlap(), test_assign_speakers_to_words_uses_maximum_overlap(), test_assign_speakers_to_words_uses_tolerance_for_small_boundary_gaps(), test_group_words_by_speaker_merges_adjacent_words(), assign_speakers_to_words() (+4 more)
 
 ### Community 56 - "Community 56"
-Cohesion: 0.15
-Nodes (5): FakePool, FakeRedis, pool, queue, redis
+Cohesion: 0.30
+Nodes (11): Any, int, Path, str, test_extract_diarization_turns_supports_pyannote_v4_output(), test_resolve_diarization_kwargs_prefers_exact_speaker_count(), test_resolve_diarization_kwargs_supports_min_max_speaker_hints(), diarize_audio() (+3 more)
 
 ### Community 57 - "Community 57"
-Cohesion: 0.27
-Nodes (9): build_mock_result(), build_retryable_error(), ModelTask, validate_model_task(), Any, test_build_mock_result_returns_asr_and_diarization_payloads(), test_retryable_resource_failure_result_is_transient(), test_validate_model_task_requires_normalized_storage_key() (+1 more)
+Cohesion: 0.17
+Nodes (16): build_mock_result(), build_retryable_error(), ModelTask, validate_model_task(), emit_ready(), main(), parse_tcp_endpoint(), run_healthcheck() (+8 more)
 
 ### Community 58 - "Community 58"
 Cohesion: 0.17
@@ -327,24 +340,24 @@ Cohesion: 0.18
 Nodes (10): ASR Model Recommendation, Benchmark Script Goals, Detected Local Tools, Diarization Recommendation, Docker GPU Notes, Installed Ollama Model, LLM Recommendation, Local Tooling, Production VM, And Model Plan (+2 more)
 
 ### Community 60 - "Community 60"
-Cohesion: 0.18
-Nodes (10): compilerOptions, esModuleInterop, module, moduleResolution, outDir, skipLibCheck, strict, target (+2 more)
+Cohesion: 0.10
+Nodes (19): compilerOptions, esModuleInterop, module, moduleResolution, outDir, skipLibCheck, strict, target (+11 more)
 
 ### Community 61 - "Community 61"
-Cohesion: 0.22
-Nodes (6): PipelineStage, DeadLetterPayload, HandleMessageOptions, RedisStreamsLike, StreamMessageFields, FakeRedisStreams
+Cohesion: 0.20
+Nodes (7): audioStreamNames, PipelineStage, DeadLetterPayload, HandleMessageOptions, RedisStreamsLike, StreamMessageFields, FakeRedisStreams
 
 ### Community 62 - "Community 62"
-Cohesion: 0.29
-Nodes (8): createMediaResult(), CreateMediaResultInput, defaultMediaPolicy, MediaProbe, rejected(), WavExtractor, FakeExtractor, validAudioProbe
+Cohesion: 0.31
+Nodes (7): createMediaResult(), CreateMediaResultInput, MediaProbe, rejected(), WavExtractor, FakeExtractor, validAudioProbe
 
 ### Community 63 - "Community 63"
 Cohesion: 0.22
 Nodes (8): ASR And Diarization, Auth And Portal Integration, Local Runtime, Next.js, Notes From Sources, References, Service Bus And TypeScript Runtime, Workflow Libraries
 
 ### Community 64 - "Community 64"
-Cohesion: 0.25
-Nodes (7): devDependencies, vitest, name, scripts, test, type, version
+Cohesion: 0.22
+Nodes (8): devDependencies, vitest, name, private, scripts, test, type, version
 
 ### Community 65 - "Community 65"
 Cohesion: 0.25
@@ -359,28 +372,64 @@ Cohesion: 0.50
 Nodes (3): Answer, Q: What pure CPU and RAM VM environment can run AudioScratch2 without video RAM?, Source Nodes
 
 ### Community 69 - "Community 69"
+Cohesion: 0.35
+Nodes (11): Any, int, Path, str, STAGE_TO_ERROR_CODE map, openai_compatible_summary(), process_audio(), report_media_info() (+3 more)
+
+### Community 80 - "Community 80"
+Cohesion: 0.44
+Nodes (8): Any, float, Path, str, ffprobe(), normalize_audio(), run_json_command(), validate_probe()
+
+### Community 81 - "Community 81"
+Cohesion: 0.33
+Nodes (6): dependencies, fastify, @fastify/cors, @fastify/multipart, pg, redis
+
+### Community 83 - "Community 83"
+Cohesion: 0.60
+Nodes (5): _install_fake_faster_whisper(), test_faster_whisper_model_is_singleton_with_same_options(), test_faster_whisper_model_reloads_when_model_changes(), test_faster_whisper_model_reloads_when_options_change(), test_reset_clears_cache()
+
+### Community 84 - "Community 84"
+Cohesion: 0.40
+Nodes (4): name, private, type, version
+
+### Community 85 - "Community 85"
+Cohesion: 0.40
+Nodes (5): devDependencies, @types/node, @types/pg, typescript, vitest
+
+### Community 86 - "Community 86"
+Cohesion: 0.40
+Nodes (5): scripts, build, start, test, typecheck
+
+### Community 87 - "Community 87"
+Cohesion: 0.40
+Nodes (5): scripts, build, start, test, typecheck
+
+### Community 88 - "Community 88"
 Cohesion: 0.50
-Nodes (3): Button, ButtonProps, buttonVariants
+Nodes (4): devDependencies, @types/node, typescript, vitest
+
+### Community 89 - "Community 89"
+Cohesion: 0.67
+Nodes (3): devDependencies, typescript, vitest
 
 ## Knowledge Gaps
-- **415 isolated node(s):** `securityHeaders`, `nextConfig`, `dev`, `build`, `start` (+410 more)
+- **438 isolated node(s):** `securityHeaders`, `nextConfig`, `dev`, `build`, `start` (+433 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `RedisJobQueue` connect `Community 17` to `Community 1`, `Community 4`, `Community 5`, `Community 56`, `Community 30`?**
-  _High betweenness centrality (0.157) - this node is a cross-community bridge._
-- **Why does `RedisJobQueue` connect `Community 1` to `Community 17`, `Community 10`, `Community 3`?**
-  _High betweenness centrality (0.150) - this node is a cross-community bridge._
-- **Why does `handle_job()` connect `Community 3` to `Community 16`, `Community 1`, `Community 0`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
+- **Why does `RedisJobQueue` connect `Community 5` to `Community 1`, `Community 82`, `Community 4`?**
+  _High betweenness centrality (0.149) - this node is a cross-community bridge._
+- **Why does `RedisJobQueue` connect `Community 1` to `Community 3`, `Community 5`?**
+  _High betweenness centrality (0.135) - this node is a cross-community bridge._
+- **Why does `createStreamEnvelope()` connect `Community 82` to `Community 61`, `Community 30`, `Community 47`?**
+  _High betweenness centrality (0.074) - this node is a cross-community bridge._
 - **Are the 20 inferred relationships involving `RedisJobQueue` (e.g. with `SlidingWindowRateLimiter` and `RedisJobQueue`) actually correct?**
   _`RedisJobQueue` has 20 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `securityHeaders`, `nextConfig`, `dev` to the rest of the system?**
-  _428 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.05616605616605617 - nodes in this community are weakly interconnected._
+  _451 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.07319347319347319 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.056862745098039215 - nodes in this community are weakly interconnected._
+- **Should `Community 2` be split into smaller, more focused modules?**
+  _Cohesion score 0.08832425892316999 - nodes in this community are weakly interconnected._

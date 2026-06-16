@@ -1,0 +1,366 @@
+{
+  "labels": {
+    "type::feature": { "color": "#4285F4", "description": "Feature implementation work" },
+    "type::hardening": { "color": "#DB4437", "description": "Reliability, security, and operations hardening" },
+    "area::platform": { "color": "#00ACC1", "description": "Compose, runtime, and repository platform work" },
+    "area::contracts": { "color": "#7E57C2", "description": "Shared API and bus contracts" },
+    "area::database": { "color": "#5E35B1", "description": "PostgreSQL schema and migrations" },
+    "area::auth": { "color": "#3949AB", "description": "Authentication and authorization" },
+    "area::api": { "color": "#1E88E5", "description": "Fastify API work" },
+    "area::web": { "color": "#43A047", "description": "Next.js dashboard work" },
+    "area::admin": { "color": "#8E24AA", "description": "Admin-facing functionality" },
+    "area::media": { "color": "#F4511E", "description": "Media validation and normalization" },
+    "area::bus": { "color": "#00897B", "description": "Redis Streams service bus" },
+    "area::worker": { "color": "#6D4C41", "description": "TypeScript orchestrator work" },
+    "area::recovery": { "color": "#C0CA33", "description": "Retries, resumes, and crash recovery" },
+    "area::model": { "color": "#D81B60", "description": "Python model sidecar work" },
+    "area::summary": { "color": "#FB8C00", "description": "Structured summary generation" },
+    "area::operations": { "color": "#546E7A", "description": "Logs, metrics, cleanup, and observability" },
+    "area::security": { "color": "#E53935", "description": "Security and data protection work" },
+    "priority::P0": { "color": "#B71C1C", "description": "Critical" },
+    "priority::P1": { "color": "#E64A19", "description": "High" },
+    "priority::P2": { "color": "#F9A825", "description": "Medium" },
+    "priority::P3": { "color": "#9E9E9E", "description": "Low" }
+  },
+  "sprints": [
+    {
+      "title": "Day 01 - Foundation baseline",
+      "start_date": "2026-06-22",
+      "due_date": "2026-06-22",
+      "goal": "Make the repository, Compose stack, and shared contracts ready for parallel feature work.",
+      "tasks": [
+        {
+          "key": "T01",
+          "title": "Finalize Docker Compose profiles and service health checks",
+          "area": "platform",
+          "priority": "P1",
+          "weight": 3,
+          "due_date": "2026-06-22",
+          "labels": ["type::feature"],
+          "description": "Align Compose profiles with the documented TypeScript control-plane path and make health checks useful for local and production-like runs.",
+          "acceptance_criteria": ["Compose config validates with `npm run docker:config`.", "Core services expose health checks or documented readiness behavior.", "README running instructions match the actual profiles."],
+          "source": "project.md Recommended First Milestones 1-2"
+        },
+        {
+          "key": "T02",
+          "title": "Lock shared job, media, model, event, transcript, and summary contracts",
+          "area": "contracts",
+          "priority": "P1",
+          "weight": 5,
+          "due_date": "2026-06-22",
+          "labels": ["type::feature"],
+          "description": "Define the shared TypeScript DTOs that API, worker, media, web, and tests use for job lifecycle and pipeline payloads.",
+          "acceptance_criteria": ["Shared package exports job states, event shape, task/result schemas, transcript schema, and summary schema.", "Contract tests cover representative valid and invalid payloads.", "Docs reference canonical stream and API contract names."],
+          "dependencies": ["T01"],
+          "source": "project.md Recommended First Milestones 2, 7"
+        }
+      ]
+    },
+    {
+      "title": "Day 02 - Database and auth boundary",
+      "start_date": "2026-06-23",
+      "due_date": "2026-06-23",
+      "goal": "Establish durable job ownership and the authenticated API boundary.",
+      "tasks": [
+        {
+          "key": "T03",
+          "title": "Create initial jobs and job_events schema ownership",
+          "area": "database",
+          "priority": "P1",
+          "weight": 5,
+          "due_date": "2026-06-23",
+          "labels": ["type::feature"],
+          "description": "Make `packages/db` the source of truth for the initial PostgreSQL schema, including job ownership, status, intermediate JSON, final result JSON, and warning events.",
+          "acceptance_criteria": ["Jobs table includes owner identity, status, progress, metadata, intermediate JSON, transcript JSON, summary JSON, errors, resume fields, and heartbeat fields.", "job_events table supports per-job and system-wide warnings.", "Schema tests run in CI-compatible local commands."],
+          "dependencies": ["T02"],
+          "source": "docs/ARCHITECTURE.md Database Model"
+        },
+        {
+          "key": "T04",
+          "title": "Add Keycloak JWT validation and admin role extraction",
+          "area": "auth",
+          "priority": "P1",
+          "weight": 5,
+          "due_date": "2026-06-23",
+          "labels": ["type::feature"],
+          "description": "Validate bearer tokens against Keycloak issuer/JWKS and detect `audioscratch-admin` from realm and resource roles.",
+          "acceptance_criteria": ["`/healthz` stays public.", "`/v1/*` rejects anonymous requests when auth is enabled.", "Admin role detection is tested for realm and resource roles."],
+          "dependencies": ["T02"],
+          "source": "project.md Roles And Access"
+        }
+      ]
+    },
+    {
+      "title": "Day 03 - API and dashboard shell",
+      "start_date": "2026-06-24",
+      "due_date": "2026-06-24",
+      "goal": "Create the owner-scoped API shell and first dashboard workflow.",
+      "tasks": [
+        {
+          "key": "T05",
+          "title": "Implement owner-scoped job create/list/status/result shells",
+          "area": "api",
+          "priority": "P1",
+          "weight": 8,
+          "due_date": "2026-06-24",
+          "labels": ["type::feature"],
+          "description": "Implement API endpoints needed by the dashboard before real processing is wired in.",
+          "acceptance_criteria": ["Authenticated job creation stores owner subject, issuer, username, email, and display name.", "Normal users see only their jobs.", "Admins can request all jobs and initiator metadata.", "API tests cover owner and admin access."],
+          "dependencies": ["T03", "T04"],
+          "source": "project.md Recommended First Milestones 3-4"
+        },
+        {
+          "key": "T06",
+          "title": "Add authenticated dashboard, upload form, job list, and job detail layout",
+          "area": "web",
+          "priority": "P1",
+          "weight": 8,
+          "due_date": "2026-06-24",
+          "labels": ["type::feature"],
+          "description": "Build the production workflow screens: upload, list, status/progress detail, and empty/error states.",
+          "acceptance_criteria": ["Dashboard calls `/v1/me` and job APIs with bearer auth.", "Upload form handles progress, validation errors, and success state.", "Job detail shows lifecycle status and progress."],
+          "dependencies": ["T05"],
+          "source": "project.md Recommended First Milestone 5"
+        }
+      ]
+    },
+    {
+      "title": "Day 04 - Admin and media validation",
+      "start_date": "2026-06-25",
+      "due_date": "2026-06-25",
+      "goal": "Expose admin visibility and reject bad media before model work.",
+      "tasks": [
+        {
+          "key": "T07",
+          "title": "Add admin all-jobs visibility and initiator fields",
+          "area": "admin",
+          "priority": "P2",
+          "weight": 3,
+          "due_date": "2026-06-25",
+          "labels": ["type::feature"],
+          "description": "Expose the admin scope in the dashboard without leaking initiator metadata to normal users.",
+          "acceptance_criteria": ["Admins can switch between own jobs and all jobs.", "Initiator metadata renders only for admin responses.", "Normal users cannot request or render all-job scope."],
+          "dependencies": ["T05", "T06"],
+          "source": "project.md Roles And Access"
+        },
+        {
+          "key": "T08",
+          "title": "Implement signature and ffprobe validation in media-ts",
+          "area": "media",
+          "priority": "P1",
+          "weight": 8,
+          "due_date": "2026-06-25",
+          "labels": ["type::feature"],
+          "description": "Validate content by file signature and ffprobe instead of trusting extension or browser MIME.",
+          "acceptance_criteria": ["Unsupported, corrupted, no-audio, and over-duration files are rejected.", "Validation returns machine-readable error codes.", "Tests cover supported and rejected media examples."],
+          "dependencies": ["T05"],
+          "source": "project.md Supported Audio Inputs"
+        }
+      ]
+    },
+    {
+      "title": "Day 05 - Media normalization and bus contracts",
+      "start_date": "2026-06-26",
+      "due_date": "2026-06-26",
+      "goal": "Normalize accepted files and define the Redis Streams handoff contract.",
+      "tasks": [
+        {
+          "key": "T09",
+          "title": "Implement env-driven MediaPolicy and FFmpeg normalization",
+          "area": "media",
+          "priority": "P1",
+          "weight": 8,
+          "due_date": "2026-06-26",
+          "labels": ["type::feature"],
+          "description": "Centralize media limits behind `MediaPolicy` and normalize accepted input to mono 16 kHz WAV.",
+          "acceptance_criteria": ["Allowed type, size, and duration limits are configurable by env.", "Normalization uses subprocess argument arrays and a timeout.", "Accepted media publishes metadata and normalized storage key."],
+          "dependencies": ["T08"],
+          "source": "docs/ARCHITECTURE.md File Validation and Audio Normalization"
+        },
+        {
+          "key": "T10",
+          "title": "Define Redis Streams schemas and consumer group bootstrap",
+          "area": "bus",
+          "priority": "P1",
+          "weight": 5,
+          "due_date": "2026-06-26",
+          "labels": ["type::feature"],
+          "description": "Create canonical schemas for `audio.jobs`, `audio.media.*`, `audio.model.*`, `audio.events`, and dead-letter streams.",
+          "acceptance_criteria": ["Every stream message includes schema version, correlation ID, job ID, stage, attempt, and created time.", "Consumer groups are created idempotently at service startup.", "Contract tests cover message round trips."],
+          "dependencies": ["T02"],
+          "source": "docs/ARCHITECTURE.md Service Bus And Handoffs"
+        }
+      ]
+    },
+    {
+      "title": "Day 06 - Worker handoff and stream recovery",
+      "start_date": "2026-06-29",
+      "due_date": "2026-06-29",
+      "goal": "Make the orchestrator drive media/model handoffs through durable streams.",
+      "tasks": [
+        {
+          "key": "T11",
+          "title": "Implement worker claim, media dispatch, result consume, and idempotency",
+          "area": "worker",
+          "priority": "P1",
+          "weight": 8,
+          "due_date": "2026-06-29",
+          "labels": ["type::feature"],
+          "description": "Make the TypeScript orchestrator claim jobs, dispatch media tasks, consume media results, and persist state transitions.",
+          "acceptance_criteria": ["Worker atomically claims queued jobs.", "Media results are persisted by worker-ts only.", "Duplicate result messages do not corrupt job state."],
+          "dependencies": ["T09", "T10"],
+          "source": "project.md Preferred Path Notes"
+        },
+        {
+          "key": "T12",
+          "title": "Add XAUTOCLAIM, delivery-count cap, and dead-letter handling",
+          "area": "recovery",
+          "priority": "P2",
+          "weight": 5,
+          "due_date": "2026-06-29",
+          "labels": ["type::hardening"],
+          "description": "Recover messages from dead consumers and park poison messages in dead-letter streams.",
+          "acceptance_criteria": ["Pending media/model/job messages can be reclaimed.", "Poison messages past the delivery cap move to `audio.*.dlq`.", "Dead-letter events are persisted as warnings."],
+          "dependencies": ["T11"],
+          "source": "README.md Features"
+        }
+      ]
+    },
+    {
+      "title": "Day 07 - Model sidecar",
+      "start_date": "2026-06-30",
+      "due_date": "2026-06-30",
+      "goal": "Connect ASR and diarization task/result handling.",
+      "tasks": [
+        {
+          "key": "T13",
+          "title": "Implement model sidecar ASR request/result handling",
+          "area": "model",
+          "priority": "P1",
+          "weight": 8,
+          "due_date": "2026-06-30",
+          "labels": ["type::feature"],
+          "description": "Consume `audio.model.tasks`, run faster-whisper or mock ASR, and publish typed ASR results.",
+          "acceptance_criteria": ["ASR task schema validates before model execution.", "Result includes segments and word timestamps when available.", "Mock and real-provider paths are testable separately."],
+          "dependencies": ["T10", "T11"],
+          "source": "project.md Recommended First Milestone 9"
+        },
+        {
+          "key": "T14",
+          "title": "Implement diarization request/result handling",
+          "area": "model",
+          "priority": "P1",
+          "weight": 8,
+          "due_date": "2026-06-30",
+          "labels": ["type::feature"],
+          "description": "Run pyannote diarization in the Python model sidecar and return typed speaker turns.",
+          "acceptance_criteria": ["Diarization task and result schemas validate.", "HF token is consumed only server-side.", "Provider errors are classified as permanent or transient."],
+          "dependencies": ["T13"],
+          "source": "project.md Recommended First Milestone 10"
+        }
+      ]
+    },
+    {
+      "title": "Day 08 - Transcript and summary",
+      "start_date": "2026-07-01",
+      "due_date": "2026-07-01",
+      "goal": "Produce aligned transcripts and structured summaries.",
+      "tasks": [
+        {
+          "key": "T15",
+          "title": "Align ASR words to diarization turns and persist transcript JSON",
+          "area": "worker",
+          "priority": "P1",
+          "weight": 5,
+          "due_date": "2026-07-01",
+          "labels": ["type::feature"],
+          "description": "Use deterministic overlap rules to turn ASR words and diarization segments into speaker-labelled transcript segments.",
+          "acceptance_criteria": ["Alignment prefers word-level timestamps.", "Adjacent words from the same speaker are grouped.", "Raw ASR, raw diarization, and aligned transcript are persisted."],
+          "dependencies": ["T14"],
+          "source": "docs/ARCHITECTURE.md Speaker Alignment"
+        },
+        {
+          "key": "T16",
+          "title": "Add local LLM summary adapter with JSON-schema validation and repair",
+          "area": "summary",
+          "priority": "P1",
+          "weight": 8,
+          "due_date": "2026-07-01",
+          "labels": ["type::feature"],
+          "description": "Call Ollama or an OpenAI-compatible local endpoint from worker-ts and enforce the structured summary schema.",
+          "acceptance_criteria": ["Summary provider is selected by env.", "Invalid JSON response triggers one repair attempt.", "Final summary matches typed schema or job fails with `SUMMARY_FAILED`."],
+          "dependencies": ["T15"],
+          "source": "project.md Summary Output"
+        }
+      ]
+    },
+    {
+      "title": "Day 09 - Result UI and resumability",
+      "start_date": "2026-07-02",
+      "due_date": "2026-07-02",
+      "goal": "Expose completed output and make transient failures resumable.",
+      "tasks": [
+        {
+          "key": "T17",
+          "title": "Build result viewer for transcript, summary, warnings, copy, and download",
+          "area": "web",
+          "priority": "P1",
+          "weight": 8,
+          "due_date": "2026-07-02",
+          "labels": ["type::feature"],
+          "description": "Expose completed job output to users in a readable dashboard result screen.",
+          "acceptance_criteria": ["Transcript is speaker-labelled.", "Summary renders title, short summary, key points, decisions, action items, open questions, speaker notes, and warnings.", "Copy and download controls work without exposing raw storage paths."],
+          "dependencies": ["T16"],
+          "source": "project.md Recommended First Milestone 12"
+        },
+        {
+          "key": "T18",
+          "title": "Add transient failure classification, retries, and failed_resumable resume",
+          "area": "recovery",
+          "priority": "P1",
+          "weight": 8,
+          "due_date": "2026-07-02",
+          "labels": ["type::hardening"],
+          "description": "Classify stage failures, retry transient failures with backoff, and let admins resume from saved intermediate state.",
+          "acceptance_criteria": ["Transient OOM, timeout, and provider-unreachable errors retry up to the attempt cap.", "Retries reuse normalized WAV, ASR JSON, and diarization JSON when available.", "Admins can resume `failed_resumable` jobs through the API."],
+          "dependencies": ["T12", "T15", "T16"],
+          "source": "docs/ARCHITECTURE.md Failure Classification, Retries, And Warnings"
+        }
+      ]
+    },
+    {
+      "title": "Day 10 - Operations and security gate",
+      "start_date": "2026-07-03",
+      "due_date": "2026-07-03",
+      "goal": "Close the two-week delivery window with operations visibility and security checks.",
+      "tasks": [
+        {
+          "key": "T19",
+          "title": "Add cleanup, metrics, structured logs, and admin warning/event views",
+          "area": "operations",
+          "priority": "P2",
+          "weight": 8,
+          "due_date": "2026-07-03",
+          "labels": ["type::hardening"],
+          "description": "Make operations visible and remove expired audio artifacts without deleting persisted DB results.",
+          "acceptance_criteria": ["Cleanup removes only eligible audio artifacts after retention.", "Structured logs include job ID, stage, duration, model, audio duration, and error code.", "Admin warnings panel surfaces retries, dead letters, stale requeues, mock-provider-in-prod, and provider failures."],
+          "dependencies": ["T17", "T18"],
+          "source": "project.md Recommended First Milestone 13"
+        },
+        {
+          "key": "T20",
+          "title": "Run security review for uploads, auth scopes, secrets, logs, and retention",
+          "area": "security",
+          "priority": "P1",
+          "weight": 5,
+          "due_date": "2026-07-03",
+          "labels": ["type::hardening"],
+          "description": "Review the production MVP against documented security boundaries before VM deployment.",
+          "acceptance_criteria": ["Uploaded filenames are never used as filesystem paths.", "FFmpeg/ffprobe calls use argument arrays and timeouts.", "HF and LLM secrets never reach frontend responses or logs.", "Normal-user and admin authorization tests cover list/detail/result/delete/resume/event paths."],
+          "dependencies": ["T19"],
+          "source": "docs/ARCHITECTURE.md Security Boundaries"
+        }
+      ]
+    }
+  ]
+}

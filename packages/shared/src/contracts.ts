@@ -24,6 +24,14 @@ export const activeJobStatuses = [
   "summarizing"
 ] as const;
 
+export const terminalJobStatuses = [
+  "completed",
+  "rejected",
+  "failed",
+  "failed_resumable",
+  "cancelled"
+] as const;
+
 export const percentByStatus: Record<(typeof jobStatuses)[number], number> = {
   queued: 5,
   validating: 10,
@@ -52,6 +60,24 @@ export const audioStreamNames = {
   eventNotify: "audio.events.notify"
 } as const;
 
+export const streamConsumerGroups = {
+  jobs: "audio-workers",
+  mediaTasks: "media-workers",
+  mediaResults: "orchestrator-media-results",
+  modelTasks: "model-workers",
+  modelResults: "orchestrator-model-results",
+  events: "event-consumers"
+} as const;
+
+export const deadLetterStreamNames = {
+  jobs: "audio.jobs.dlq",
+  mediaTasks: "audio.media.tasks.dlq",
+  mediaResults: "audio.media.results.dlq",
+  modelTasks: "audio.model.tasks.dlq",
+  modelResults: "audio.model.results.dlq",
+  events: "audio.events.dlq"
+} as const;
+
 export type PipelineStage = Extract<
   JobStatus,
   "queued" | "validating" | "normalizing" | "transcribing" | "diarizing" | "aligning" | "summarizing" | "retrying"
@@ -77,6 +103,16 @@ export type MediaPolicy = {
     sample_rate_hz: number;
     channels: number;
   };
+};
+
+export const defaultMediaPolicy: MediaPolicy = {
+  allowed_kinds: ["audio"],
+  max_duration_seconds: 7200,
+  target_audio: {
+    container: "wav",
+    sample_rate_hz: 16000,
+    channels: 1
+  }
 };
 
 export type MediaTaskMessage = {
@@ -124,11 +160,15 @@ export type ResumableError = {
 };
 
 export type JobEventPayload = {
-  severity: "info" | "warning" | "error";
+  severity: JobEventSeverity;
   code: string;
   message: string;
   data?: Record<string, unknown>;
 };
+
+export const jobEventSeverities = ["info", "warning", "error"] as const;
+
+export type JobEventSeverity = (typeof jobEventSeverities)[number];
 
 export type CreateStreamEnvelopeInput<TPayload> = {
   job_id: string;
@@ -219,6 +259,25 @@ export type AudioJobStatus = {
     code: string;
     message: string;
   };
+};
+
+export type JobOwner = {
+  subject: string;
+  issuer: string;
+  username: string | null;
+  email: string | null;
+  display_name: string | null;
+};
+
+export type AudioJobListItem = AudioJobStatus & {
+  owner?: JobOwner;
+  completed_at: string | null;
+  error: null | {
+    code: string;
+    message: string;
+    transient?: boolean;
+  };
+  warnings: JobEventPayload[];
 };
 
 export type AudioJobResult = {

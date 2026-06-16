@@ -10,4 +10,4 @@ COPY services/model-py/model_sidecar model_sidecar
 RUN chown -R audioscratch:audioscratch /app
 USER audioscratch
 
-CMD ["python", "-m", "model_sidecar"]
+CMD ["python", "-m", "model_sidecar", "--serve"]

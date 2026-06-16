@@ -1,9 +1,17 @@
 import { describe, expect, test } from "vitest";
 
 import {
+  defaultMediaPolicy,
+  deadLetterStreamNames,
+  jobEventSeverities,
   audioStreamNames,
   createStreamEnvelope,
+  streamConsumerGroups,
   jobStatuses,
+  terminalJobStatuses,
+  type AudioJobListItem,
+  type JobOwner,
+  type JobEventPayload,
   type MediaTaskMessage,
   type ModelTaskMessage,
   type StreamEnvelope
@@ -25,6 +33,73 @@ describe("shared production contracts", () => {
   test("includes resumable production job states", () => {
     expect(jobStatuses).toContain("retrying");
     expect(jobStatuses).toContain("failed_resumable");
+    expect(terminalJobStatuses).toEqual(["completed", "rejected", "failed", "failed_resumable", "cancelled"]);
+  });
+
+  test("defines canonical consumer groups and dead-letter streams", () => {
+    expect(streamConsumerGroups).toEqual({
+      jobs: "audio-workers",
+      mediaTasks: "media-workers",
+      mediaResults: "orchestrator-media-results",
+      modelTasks: "model-workers",
+      modelResults: "orchestrator-model-results",
+      events: "event-consumers"
+    });
+    expect(deadLetterStreamNames).toEqual({
+      jobs: "audio.jobs.dlq",
+      mediaTasks: "audio.media.tasks.dlq",
+      mediaResults: "audio.media.results.dlq",
+      modelTasks: "audio.model.tasks.dlq",
+      modelResults: "audio.model.results.dlq",
+      events: "audio.events.dlq"
+    });
+  });
+
+  test("exports the default MVP media policy", () => {
+    expect(defaultMediaPolicy).toEqual({
+      allowed_kinds: ["audio"],
+      max_duration_seconds: 7200,
+      target_audio: { container: "wav", sample_rate_hz: 16000, channels: 1 }
+    });
+  });
+
+  test("locks owner, list item, and event payload shapes", () => {
+    expect(jobEventSeverities).toEqual(["info", "warning", "error"]);
+
+    const owner: JobOwner = {
+      subject: "user-1",
+      issuer: "https://auth.corp.site/realms/audio",
+      username: "ivan",
+      email: "ivan@example.com",
+      display_name: "Ivan Petrov"
+    };
+    const event: JobEventPayload = {
+      severity: "warning",
+      code: "MODEL_RETRY",
+      message: "Retrying model sidecar",
+      data: { attempt: 2 }
+    };
+    const listItem: AudioJobListItem = {
+      job_id: "job-1",
+      status: "retrying",
+      progress: { stage: "retrying", percent: 5, message: "Waiting for retry" },
+      file: {
+        original_filename: "meeting.mp3",
+        size_bytes: 1024,
+        duration_seconds: null,
+        detected_format: null,
+        audio_codec: null
+      },
+      owner,
+      created_at: "2026-06-22T09:00:00.000Z",
+      updated_at: "2026-06-22T09:05:00.000Z",
+      completed_at: null,
+      error: { code: "MODEL_RETRY", message: "retrying", transient: true },
+      warnings: [event]
+    };
+
+    expect(listItem.owner?.subject).toBe("user-1");
+    expect(listItem.warnings[0].severity).toBe("warning");
   });
 
   test("creates stream envelopes with the required idempotency fields", () => {
@@ -47,6 +122,31 @@ describe("shared production contracts", () => {
     expect(envelope.message_id).toMatch(/^[0-9a-f-]{36}$/);
     expect(envelope.correlation_id).toMatch(/^[0-9a-f-]{36}$/);
     expect(Date.parse(envelope.created_at)).not.toBeNaN();
+  });
+
+  test("creates deterministic stream envelopes when IDs and timestamps are supplied", () => {
+    const envelope = createStreamEnvelope({
+      job_id: "job-1",
+      stage: "queued",
+      attempt: 1,
+      payload: { type: "job.accepted" },
+      idempotency_key: "job-1:queued:1",
+      message_id: "message-1",
+      correlation_id: "correlation-1",
+      created_at: "2026-06-22T09:00:00.000Z"
+    });
+
+    expect(envelope).toEqual({
+      schema_version: 1,
+      message_id: "message-1",
+      correlation_id: "correlation-1",
+      job_id: "job-1",
+      stage: "queued",
+      attempt: 1,
+      created_at: "2026-06-22T09:00:00.000Z",
+      idempotency_key: "job-1:queued:1",
+      payload: { type: "job.accepted" }
+    });
   });
 
   test("media and model task contracts carry policy and normalized input keys", () => {

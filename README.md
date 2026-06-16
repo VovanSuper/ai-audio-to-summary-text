@@ -78,7 +78,29 @@ flowchart TB
     class MED,MODEL nodb;
 ```
 
-`*.tasks` arrows dispatch work to a sidecar; `*.results` arrows return data to the orchestrator. Only `worker-ts` writes PostgreSQL; `media-ts` and `model-py` are DB-free. Dashed = auth / event wakeups. Text breakdown:
+`*.tasks` arrows dispatch work to a sidecar; `*.results` arrows return data to the orchestrator. Only `worker-ts` writes PostgreSQL; `media-ts` and `model-py` are DB-free. Dashed = auth / event wakeups.
+
+The message bus itself — consumer groups, result streams, and dead-letter routing — in more detail:
+
+![AudioScratch2 Redis Streams message bus: api-ts produces audio.jobs; worker-ts orchestrates media-ts and model-py over task/result streams; poison messages park in audio.*.dlq](docs/diagrams/redis-streams-bus.svg)
+
+Every solid/dashed edge above is a durable Redis **Stream**, not fire-and-forget pub/sub: producers `XADD`, each consumer group reads with `XREADGROUP` and acks with `XACK`, and messages past the delivery-count cap park in `audio.*.dlq`. The lone exception is `audio.events.notify`, which is genuine pub/sub used only for live dashboard wakeups. Stream names are centralized in `packages/shared` (`audioStreamNames`); connection and tuning settings are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#bus-configuration).
+
+How job **state**, **per-service progress**, and **UI notifications** flow end to end:
+
+![Job lifecycle, per-service progress reporting, and UI notifications: the state machine with the owning service and progress percent per status; model-py streaming incremental progress to worker-ts (the sole Postgres writer); and the dashboard polling with the browser open versus the pipeline running on regardless with the browser closed](docs/diagrams/job-progress-flow.svg)
+
+- **State ownership.** `api-ts` opens a job at `queued`; `media-ts` drives `validating`/`normalizing`; `model-py` does the long-running `transcribing`/`diarizing` (ASR + speaker segmentation); `worker-ts` finishes with `aligning`/`summarizing`/`completed` and owns all the failure/branch states.
+- **Progress reporting.** The slow stages live in `model-py`, so it reports **incremental** progress to `worker-ts` (stage, percent, completed-seconds) rather than only a final result. `worker-ts` is the **sole Postgres writer** — it turns each tick into `status` / `progress_percent` / `status_message` and refreshes `heartbeat_at` (which both proves liveness and keeps the in-flight stream message from being `XAUTOCLAIM`-reclaimed). *(Today `model-py` is a stub and `worker-ts` computes the ASR `45–59%` band inline via `formatAsrProgress`; the streaming sidecar is the target.)*
+- **UI notifications.** The dashboard reads state from Postgres through `api-ts`. **Browser open:** it polls `GET /v1/audio-jobs/{id}` with exponential backoff (`1.2s → 8s` + jitter, up to 30 min) and redraws the progress bar each poll. **Browser closed / refreshed:** the pipeline keeps running server-side (Postgres is authoritative — nothing pauses or cancels); on return the client calls `GET /v1/audio-jobs/latest-active`, restores the in-flight job, and resumes polling, while finished jobs show in the dashboard list with transcript + summary.
+
+Operational **events and warnings** ride a separate, owner-scoped plane that decides what users vs admins see:
+
+![Event and warning fan-out: worker-ts persists severity-tagged events to job_events; GET /v1/events filters by owner so a normal user sees only their own job events while an admin requesting scope=all also sees other users' and system-wide events](docs/diagrams/event-notifications.svg)
+
+`worker-ts` persists severity-tagged events (mock-in-prod, provider-unreachable, OOM/retry, dead-letter, stale-requeue, `failed_resumable`) to `job_events`. `GET /v1/events` computes `all = isAdmin && scope === "all"`: a **normal user** sees only events for jobs they own (system-wide events have `job_id = NULL` and stay hidden; `scope=all` without the admin role is silently downgraded), while an **admin with `scope=all`** also sees other users' and system-wide warnings in the admin panel. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#progress-reporting-and-ui-notifications) for detail.
+
+Text breakdown:
 
 ```text
 browser

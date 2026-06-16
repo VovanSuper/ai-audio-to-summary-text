@@ -1,6 +1,7 @@
 import {
   audioStreamNames,
   createStreamEnvelope,
+  defaultMediaPolicy,
   type MediaResultMessage,
   type ModelResultMessage,
   type StreamEnvelope
@@ -17,12 +18,6 @@ export type OrchestratorPublisher = {
 
 export type WorkerOrchestratorOptions = {
   maxAttempts?: number;
-};
-
-const defaultMediaPolicy = {
-  allowed_kinds: ["audio" as const],
-  max_duration_seconds: 7200,
-  target_audio: { container: "wav" as const, sample_rate_hz: 16000, channels: 1 }
 };
 
 export class WorkerOrchestrator {
