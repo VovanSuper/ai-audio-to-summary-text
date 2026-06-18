@@ -1,19 +1,24 @@
-type RedisLike = {
-  lPush(name: string, value: string): Promise<unknown>;
-  lRem(name: string, count: number, value: string): Promise<unknown>;
-};
+import { audioStreamNames, createStreamEnvelope } from "@audioscratch/shared/src/contracts.js";
+import { RedisStreamsBus, type RedisStreamsLike } from "@audioscratch/shared/src/streams.js";
 
 export class RedisJobQueue {
-  constructor(
-    private readonly redis: RedisLike,
-    readonly name: string
-  ) {}
+  private readonly bus: RedisStreamsBus;
+
+  constructor(redis: RedisStreamsLike, readonly name: string = audioStreamNames.jobs) {
+    this.bus = new RedisStreamsBus(redis);
+  }
 
   async enqueue(jobId: string): Promise<void> {
-    await this.redis.lPush(this.name, jobId);
+    await this.bus.publish(this.name, createStreamEnvelope({
+      job_id: jobId,
+      stage: "queued",
+      attempt: 1,
+      idempotency_key: `${jobId}:queued:1`,
+      payload: { type: "job.accepted" }
+    }));
   }
 
   async remove(jobId: string): Promise<void> {
-    await this.redis.lRem(this.name, 0, jobId);
+    void jobId;
   }
 }

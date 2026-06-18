@@ -3,8 +3,10 @@
   "private": true,
   "workspaces": [
     "apps/web",
+    "packages/db",
     "packages/shared",
     "services/api-ts",
+    "services/media-ts",
     "services/worker-ts"
   ],
   "scripts": {
@@ -12,9 +14,12 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "docker:config": "docker compose config",
+    "dev": "docker compose --env-file .env.example --profile control-plane up --build",
     "dev:py": "docker compose --env-file .env.example --profile python up --build",
     "dev:ts": "docker compose --env-file .env.example --profile typescript up --build",
+    "models:model-py": "docker compose --env-file .env --profile control-plane run --rm --no-deps model-py python -m model_sidecar",
     "models:py": "docker compose --env-file .env --profile python run --rm --no-deps worker-py python -m worker.model_cache",
+    "prod": "docker compose --env-file .env --profile control-plane up --build --pull missing",
     "prod:py": "docker compose --env-file .env --profile python up --build --pull missing",
     "prod:ts": "docker compose --env-file .env --profile typescript-prod up --build --pull missing",
     "down:all": "docker compose down --remove-orphans --volumes"

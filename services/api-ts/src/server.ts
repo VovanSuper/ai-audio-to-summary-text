@@ -7,16 +7,18 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { pipeline } from "node:stream/promises";
 import { createClient } from "redis";
-import { activeJobStatuses, percentByStatus } from "@audioscratch/shared/src/contracts.js";
-import { ensureSchema, pool } from "./db.js";
+import { activeJobStatuses, audioStreamNames, createStreamEnvelope, percentByStatus } from "@audioscratch/shared/src/contracts.js";
+import { RedisStreamsBus, type RedisStreamsLike } from "@audioscratch/shared/src/streams.js";
+import { ensureSchema, pool, type Queryable } from "./db.js";
 import { RedisJobQueue } from "./queue.js";
 import { SlidingWindowRateLimiter } from "./rate-limit.js";
+import { authConfigFromEnv, createPrincipalResolver, type AuthConfig, type TokenVerifier } from "./auth.js";
 
 const maxUploadBytesRaw = process.env.MAX_UPLOAD_BYTES ?? "52428800";
 const parsedMaxUpload = Number.parseInt(maxUploadBytesRaw, 10);
 const maxUploadBytes = Number.isFinite(parsedMaxUpload) && parsedMaxUpload > 0 ? parsedMaxUpload : 50 * 1024 * 1024;
 const storageRoot = process.env.STORAGE_ROOT ?? "/data";
-const queueName = process.env.QUEUE_NAME ?? "audio-jobs";
+const queueName = process.env.QUEUE_NAME ?? "audio.jobs";
 const redisUrl = process.env.REDIS_URL ?? "redis://localhost:6379/0";
 const allowedOrigins = (process.env.API_ALLOWED_ORIGINS ?? "http://localhost:3000,http://127.0.0.1:3000")
   .split(",")
@@ -25,14 +27,22 @@ const allowedOrigins = (process.env.API_ALLOWED_ORIGINS ?? "http://localhost:300
 
 const uploadRateLimitMax = Math.max(1, Number.parseInt(process.env.UPLOAD_RATE_LIMIT_MAX ?? "5", 10) || 5);
 const uploadRateLimitWindowSeconds = Math.max(1, Number.parseInt(process.env.UPLOAD_RATE_LIMIT_WINDOW_SECONDS ?? "60", 10) || 60);
-const uploadRateLimiter = new SlidingWindowRateLimiter({
-  max: uploadRateLimitMax,
-  windowMs: uploadRateLimitWindowSeconds * 1000
-});
 
-function enforceUploadRateLimit(): { limited: boolean; retryAfter: number } {
-  return uploadRateLimiter.check();
-}
+export type ApiDb = Queryable & { end?(): Promise<void> };
+export type ApiRedis = RedisStreamsLike & {
+  connect?(): Promise<unknown>;
+  quit?(): Promise<unknown>;
+  ping?(): Promise<string>;
+};
+
+export type BuildServerOptions = {
+  db?: ApiDb;
+  redis?: ApiRedis;
+  skipSchema?: boolean;
+  skipStorage?: boolean;
+  auth?: AuthConfig;
+  verifyToken?: TokenVerifier;
+};
 
 function error(code: string, message: string, statusCode: number, details: Record<string, unknown> = {}) {
   return { statusCode, body: { error: { code, message, details } } };
@@ -63,13 +73,74 @@ function artifactStorageKeys(row: { id: string; storage_key?: string; metadata_j
   return [...keys];
 }
 
-export async function buildServer() {
-  await ensureSchema();
-  await mkdir(join(storageRoot, "uploads"), { recursive: true });
+function owner(row: Record<string, any>) {
+  return {
+    subject: row.owner_subject,
+    issuer: row.owner_issuer,
+    username: row.owner_username,
+    email: row.owner_email,
+    display_name: row.owner_display_name
+  };
+}
 
-  const redis = createClient({ url: redisUrl });
-  await redis.connect();
+function canAccessJob(principal: { subject: string; isAdmin: boolean }, row: { owner_subject?: string | null }) {
+  return principal.isAdmin || row.owner_subject === principal.subject;
+}
+
+function serializeJob(row: Record<string, any>, includeOwner: boolean) {
+  return {
+    job_id: row.id,
+    status: row.status,
+    progress: {
+      stage: row.status,
+      percent: row.progress_percent ?? percentByStatus[row.status as keyof typeof percentByStatus] ?? 0,
+      message: row.status_message ?? String(row.status).replaceAll("_", " ")
+    },
+    file: {
+      original_filename: row.original_filename,
+      size_bytes: Number(row.size_bytes),
+      duration_seconds: row.duration_seconds,
+      detected_format: row.detected_format,
+      audio_codec: row.audio_codec
+    },
+    ...(includeOwner ? { owner: owner(row) } : {}),
+    resume_stage: row.resume_stage ?? undefined,
+    attempt_count: row.attempt_count ?? 0,
+    created_at: row.created_at.toISOString(),
+    updated_at: row.updated_at.toISOString(),
+    completed_at: row.completed_at?.toISOString?.() ?? null,
+    error: row.error_code ? { code: row.error_code, message: row.error_message } : null,
+    links: {
+      status: `/v1/audio-jobs/${row.id}`,
+      result: `/v1/audio-jobs/${row.id}/result`
+    }
+  };
+}
+
+export async function buildServer(options: BuildServerOptions = {}) {
+  const db = options.db ?? pool;
+  if (!options.skipSchema) await ensureSchema(db);
+  if (!options.skipStorage) await mkdir(join(storageRoot, "uploads"), { recursive: true });
+
+  const redis = options.redis ?? createClient({ url: redisUrl });
+  await redis.connect?.();
   const jobQueue = new RedisJobQueue(redis, queueName);
+  const streams = new RedisStreamsBus(redis);
+
+  const authConfig = options.auth ?? authConfigFromEnv();
+  const resolvePrincipal = createPrincipalResolver(authConfig, options.verifyToken);
+  const uploadRateLimiters = new Map<string, SlidingWindowRateLimiter>();
+  const enforceUploadRateLimit = (subject: string): { limited: boolean; retryAfter: number } => {
+    let limiter = uploadRateLimiters.get(subject);
+    if (!limiter) {
+      limiter = new SlidingWindowRateLimiter({
+        max: uploadRateLimitMax,
+        windowMs: uploadRateLimitWindowSeconds * 1000
+      });
+      uploadRateLimiters.set(subject, limiter);
+    }
+    return limiter.check();
+  };
 
   const app = Fastify({ logger: true, bodyLimit: maxUploadBytes + 1024 * 1024 });
   await app.register(cors, { origin: allowedOrigins, methods: ["GET", "POST", "DELETE", "OPTIONS"] });
@@ -92,14 +163,14 @@ export async function buildServer() {
   });
 
   app.addHook("onClose", async () => {
-    await redis.quit();
-    await pool.end();
+    await redis.quit?.();
+    await db.end?.();
   });
 
   app.get("/healthz", async (_request, reply) => {
     try {
-      await pool.query("select 1");
-      const ping = await redis.ping();
+      await db.query("select 1");
+      const ping = await redis.ping?.();
       if (ping !== "PONG") throw new Error("Redis ping failed");
       return { ok: true, runtime: "typescript" };
     } catch (err) {
@@ -108,8 +179,22 @@ export async function buildServer() {
     }
   });
 
+  app.get("/v1/me", async (request) => {
+    const principal = await resolvePrincipal(request);
+    return {
+      subject: principal.subject,
+      issuer: principal.issuer ?? null,
+      username: principal.username ?? null,
+      email: principal.email ?? null,
+      display_name: principal.displayName ?? null,
+      roles: principal.roles,
+      is_admin: principal.isAdmin
+    };
+  });
+
   app.post("/v1/audio-jobs", async (request, reply) => {
-    const rateCheck = enforceUploadRateLimit();
+    const principal = await resolvePrincipal(request);
+    const rateCheck = enforceUploadRateLimit(principal.subject);
     if (rateCheck.limited) {
       reply.header("retry-after", rateCheck.retryAfter);
       const result = error("RATE_LIMITED", `Too many uploads; limit is ${uploadRateLimitMax} per ${uploadRateLimitWindowSeconds}s.`, 429, {
@@ -155,13 +240,24 @@ export async function buildServer() {
 
     let insertedRow: { created_at: Date } | null = null;
     try {
-      const inserted = await pool.query(
+      const inserted = await db.query(
         `
-        insert into jobs (id, status, original_filename, content_type_reported, size_bytes, storage_key)
-        values ($1, 'queued', $2, $3, $4, $5)
+        insert into jobs (id, status, original_filename, content_type_reported, size_bytes, storage_key, owner_subject, owner_issuer, owner_username, owner_email, owner_display_name)
+        values ($1, 'queued', $2, $3, $4, $5, $6, $7, $8, $9, $10)
         returning created_at
         `,
-        [jobId, safeDisplayFilename(part.filename), part.mimetype, size, `uploads/${jobId}.bin`]
+        [
+          jobId,
+          safeDisplayFilename(part.filename),
+          part.mimetype,
+          size,
+          `uploads/${jobId}.bin`,
+          principal.subject,
+          principal.issuer ?? null,
+          principal.username ?? null,
+          principal.email ?? null,
+          principal.displayName ?? null
+        ]
       );
       insertedRow = inserted.rows[0] as { created_at: Date };
     } catch (err) {
@@ -173,7 +269,7 @@ export async function buildServer() {
     try {
       await jobQueue.enqueue(jobId);
     } catch (err) {
-      await pool.query("delete from jobs where id = $1", [jobId]);
+      await db.query("delete from jobs where id = $1", [jobId]);
       await rm(uploadPath, { force: true });
       request.log.error({ event: "upload.queue_failed", job_id: jobId, message: (err as Error).message }, "Queue enqueue failed");
       return reply.status(503).send(error("QUEUE_ERROR", "Failed to enqueue audio job.", 503).body);
@@ -188,14 +284,17 @@ export async function buildServer() {
   });
 
   app.get("/v1/audio-jobs/latest-active", async (request, reply) => {
-    const result = await pool.query(
+    const principal = await resolvePrincipal(request);
+    const ownerSubject = principal.isAdmin ? null : principal.subject;
+    const result = await db.query(
       `
       select id, status, created_at from jobs
       where status = any($1::text[])
+        and ($2::text is null or owner_subject = $2)
       order by created_at desc
       limit 1
       `,
-      [activeJobStatuses]
+      [activeJobStatuses, ownerSubject]
     );
     const row = result.rows[0];
     if (!row) {
@@ -207,38 +306,98 @@ export async function buildServer() {
 
   app.get("/v1/audio-jobs/:jobId", async (request, reply) => {
     const { jobId } = request.params as { jobId: string };
-    const result = await pool.query("select * from jobs where id = $1", [jobId]);
+    const principal = await resolvePrincipal(request);
+    const result = await db.query("select * from jobs where id = $1", [jobId]);
     const row = result.rows[0];
-    if (!row) {
+    if (!row || !canAccessJob(principal, row)) {
       const notFound = error("JOB_NOT_FOUND", "Job was not found.", 404);
       return reply.status(notFound.statusCode).send(notFound.body);
     }
+    return serializeJob(row, principal.isAdmin);
+  });
+
+  app.get("/v1/audio-jobs", async (request) => {
+    const principal = await resolvePrincipal(request);
+    const query = request.query as { scope?: string };
+    const all = principal.isAdmin && query.scope === "all";
+    const ownerSubject = all ? null : principal.subject;
+    const result = await db.query(
+      `select * from jobs
+       where ($1::text is null or owner_subject = $1)
+       order by created_at desc, id desc
+       limit 50`,
+      [ownerSubject]
+    );
+    return { items: result.rows.map((row) => serializeJob(row, all)), next_cursor: null };
+  });
+
+  app.get("/v1/events", async (request) => {
+    const principal = await resolvePrincipal(request);
+    const query = request.query as { scope?: string };
+    const all = principal.isAdmin && query.scope === "all";
+    const ownerSubject = all ? null : principal.subject;
+    const result = await db.query(
+      `select job_events.* from job_events
+       left join jobs on jobs.id = job_events.job_id
+       where ($1::text is null or jobs.owner_subject = $1)
+       order by job_events.created_at desc, job_events.id desc
+       limit 50`,
+      [ownerSubject]
+    );
     return {
-      job_id: row.id,
-      status: row.status,
-      progress: {
-        stage: row.status,
-        percent: row.progress_percent ?? percentByStatus[row.status as keyof typeof percentByStatus] ?? 0,
-        message: row.status_message ?? String(row.status).replaceAll("_", " ")
-      },
-      file: {
-        original_filename: row.original_filename,
-        size_bytes: Number(row.size_bytes),
-        duration_seconds: row.duration_seconds,
-        detected_format: row.detected_format,
-        audio_codec: row.audio_codec
-      },
-      created_at: row.created_at.toISOString(),
-      updated_at: row.updated_at.toISOString(),
-      error: row.error_code ? { code: row.error_code, message: row.error_message } : null
+      items: result.rows.map((row) => ({
+        id: row.id,
+        job_id: row.job_id,
+        severity: row.severity,
+        code: row.code,
+        message: row.message,
+        data: row.data ?? {},
+        created_at: row.created_at.toISOString()
+      })),
+      next_cursor: null
     };
+  });
+
+  app.post("/v1/audio-jobs/:jobId/resume", async (request, reply) => {
+    const principal = await resolvePrincipal(request);
+    if (!principal.isAdmin) {
+      const forbidden = error("FORBIDDEN", "Only audioscratch-admin can resume jobs.", 403);
+      return reply.status(forbidden.statusCode).send(forbidden.body);
+    }
+    const { jobId } = request.params as { jobId: string };
+    const update = await db.query(
+      `update jobs
+       set status = 'queued', status_message = 'Queued for admin resume', updated_at = now()
+       where id = $1 and status = 'failed_resumable'
+       returning *`,
+      [jobId]
+    );
+    const row = update.rows[0];
+    if (!row) {
+      const conflict = error("JOB_NOT_RESUMABLE", "Job is not failed_resumable.", 409);
+      return reply.status(conflict.statusCode).send(conflict.body);
+    }
+    const stream = row.resume_stage === "validating" || row.resume_stage === "normalizing"
+      ? audioStreamNames.mediaTasks
+      : audioStreamNames.modelTasks;
+    await streams.publish(stream, createStreamEnvelope({
+      job_id: jobId,
+      stage: row.resume_stage ?? "retrying",
+      attempt: Number(row.attempt_count ?? 0) + 1,
+      idempotency_key: `${jobId}:${row.resume_stage ?? "retrying"}:${Number(row.attempt_count ?? 0) + 1}`,
+      payload: stream === audioStreamNames.mediaTasks
+        ? { type: "media.extract_wav", input_storage_key: row.storage_key, policy: { allowed_kinds: ["audio"], max_duration_seconds: 7200, target_audio: { container: "wav", sample_rate_hz: 16000, channels: 1 } } }
+        : { type: "model.asr_diarize", normalized_storage_key: row.normalized_storage_key ?? `normalized/${jobId}.wav`, asr_model: "mock", diarization_model: "mock" }
+    }));
+    return reply.status(202).send({ job_id: jobId, status: "queued", resumed_from: row.resume_stage });
   });
 
   app.get("/v1/audio-jobs/:jobId/result", async (request, reply) => {
     const { jobId } = request.params as { jobId: string };
-    const result = await pool.query("select * from jobs where id = $1", [jobId]);
+    const principal = await resolvePrincipal(request);
+    const result = await db.query("select * from jobs where id = $1", [jobId]);
     const row = result.rows[0];
-    if (!row) {
+    if (!row || !canAccessJob(principal, row)) {
       const notFound = error("JOB_NOT_FOUND", "Job was not found.", 404);
       return reply.status(notFound.statusCode).send(notFound.body);
     }
@@ -257,15 +416,16 @@ export async function buildServer() {
 
   app.delete("/v1/audio-jobs/:jobId", async (request, reply) => {
     const { jobId } = request.params as { jobId: string };
-    const result = await pool.query("select id, status, storage_key, metadata_json from jobs where id = $1", [jobId]);
+    const principal = await resolvePrincipal(request);
+    const result = await db.query("select id, status, storage_key, metadata_json, owner_subject from jobs where id = $1", [jobId]);
     const row = result.rows[0];
-    if (!row) {
+    if (!row || !canAccessJob(principal, row)) {
       const notFound = error("JOB_NOT_FOUND", "Job was not found.", 404);
       return reply.status(notFound.statusCode).send(notFound.body);
     }
     const cancellable = new Set([...activeJobStatuses]);
     if (cancellable.has(row.status)) {
-      const cancelled = await pool.query(
+      const cancelled = await db.query(
         "update jobs set status = 'cancelled', status_message = 'Cancelled by user', progress_percent = 100, updated_at = now() where id = $1 and status = any($2::text[])",
         [jobId, [...cancellable]]
       );
@@ -278,7 +438,7 @@ export async function buildServer() {
       return { job_id: jobId, status: "cancelled" };
     }
     if (row.status === "completed" || row.status === "rejected" || row.status === "failed") {
-      await pool.query("delete from jobs where id = $1", [jobId]);
+      await db.query("delete from jobs where id = $1", [jobId]);
       for (const storageKey of artifactStorageKeys(row)) {
         try {
           await rm(join(storageRoot, storageKey), { force: true });
