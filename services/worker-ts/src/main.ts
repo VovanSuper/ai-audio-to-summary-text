@@ -1,4 +1,5 @@
 import { createClient } from "redis";
+import { bootstrapConsumerGroups, defaultConsumerGroupSpecs, type ConsumerGroupRedis } from "@audioscratch/shared/src/bus-runtime.js";
 import { ensureSchema, pool } from "./db.js";
 import {
   claimQueuedJob,
@@ -83,6 +84,8 @@ async function main(): Promise<void> {
   await ensureSchema();
   const redis = createClient({ url: redisUrl });
   await redis.connect();
+  const groups = await bootstrapConsumerGroups(redis as unknown as ConsumerGroupRedis, defaultConsumerGroupSpecs);
+  log("worker.consumer_groups_ready", { created: groups.created, existing: groups.existing });
   const queue = new RedisJobQueue(redis, queueName, "workers", workerId);
   await requeueStaleJobs(pool, queue, jobStaleAfterSeconds);
   log("worker.ready", { queue: queueName });

@@ -105,9 +105,9 @@
     "semantic_hash": "5b8c38c930d58680a9485349ca44602d"
   },
   "services/api-ts/package.json": {
-    "mtime": 1780414812.3716824,
-    "ast_hash": "eef9034d391f8a5a661c6feeaf15e3d5",
-    "semantic_hash": "eef9034d391f8a5a661c6feeaf15e3d5"
+    "mtime": 1781624044.406219,
+    "ast_hash": "94d9e26189b5ea771854b7d270afcaea",
+    "semantic_hash": ""
   },
   "services/api-ts/tsconfig.json": {
     "mtime": 1779647177.3024237,
@@ -125,8 +125,8 @@
     "semantic_hash": ""
   },
   "services/api-ts/src/server.ts": {
-    "mtime": 1781534841.9615011,
-    "ast_hash": "f8643541003dda00611a55f19db0b0e9",
+    "mtime": 1781789903.3935084,
+    "ast_hash": "9253a10f57a6196782b08f2d7c79937a",
     "semantic_hash": ""
   },
   "services/api-ts/test/media.test.ts": {
@@ -180,8 +180,8 @@
     "semantic_hash": ""
   },
   "services/worker-ts/src/main.ts": {
-    "mtime": 1781534844.802736,
-    "ast_hash": "fc1dd6b3fef02af4e18f02a4b3ac0912",
+    "mtime": 1781625050.0984316,
+    "ast_hash": "37045245acf863bb6c5a042479d90619",
     "semantic_hash": ""
   },
   "services/worker-ts/src/pipeline.ts": {
@@ -585,8 +585,8 @@
     "semantic_hash": ""
   },
   "docs/SPRINT_IMPLEMENTATION_PLAN.md": {
-    "mtime": 1781622925.4536042,
-    "ast_hash": "c18c79b53b923db7d68dff6b4932b268",
+    "mtime": 1781789925.0104988,
+    "ast_hash": "3f148a865242432f6567b9755ca0e11e",
     "semantic_hash": ""
   },
   "services/media-ts/src/healthcheck.ts": {
@@ -617,6 +617,31 @@
   "docs/diagrams/redis-streams-bus.svg": {
     "mtime": 1781621403.3931947,
     "ast_hash": "c6bdcea951a045c6322a9f4bce050818",
+    "semantic_hash": ""
+  },
+  "services/api-ts/src/auth.ts": {
+    "mtime": 1781789817.8774195,
+    "ast_hash": "0bca5c192c1ff2e7bb8f976847d0d91a",
+    "semantic_hash": ""
+  },
+  "services/api-ts/test/auth-boundary.test.ts": {
+    "mtime": 1781789891.5018952,
+    "ast_hash": "fab46baa273c7844facf5a9273a25d0d",
+    "semantic_hash": ""
+  },
+  "services/api-ts/test/auth.test.ts": {
+    "mtime": 1781789667.3765962,
+    "ast_hash": "1d97d25984cd666d5d72c4aa8dd4b75e",
+    "semantic_hash": ""
+  },
+  "packages/shared/src/bus-runtime.ts": {
+    "mtime": 1781625012.5291755,
+    "ast_hash": "e3c61301a25391318b26d461fa5b9b68",
+    "semantic_hash": ""
+  },
+  "packages/shared/test/bus-runtime.test.ts": {
+    "mtime": 1781625028.6904385,
+    "ast_hash": "7aad92c9df71d77646a0177a7b2775c8",
     "semantic_hash": ""
   }
 }

@@ -23,14 +23,14 @@ The plan preserves the architecture already described in [README.md](../README.m
 
 The schedule is aggressive. It assumes parallel work across API, web, worker, media, model, and operations tracks. Each daily milestone must leave the stack in a reviewable state.
 
-Current status: Day 01 is implemented in the working tree. The remaining sprint capacity starts at Day 02 unless the team chooses to use Day 01 for review, hardening, and merge stabilization.
+Current status: Day 01 and Day 02 are implemented in the working tree (Day 02 schema was already present; the Keycloak JWT auth boundary landed on top of it). On the keystone track, the Day 05 **T10 consumer-group bootstrap** is now implemented (`packages/shared/src/bus-runtime.ts`, wired into `worker-ts` startup), which unblocks the Day 06 worker stream handoff. The orchestrator state machine (`worker-ts/src/orchestrator.ts`) already exists and is unit-tested; the remaining Day 06 work is the runtime wiring — an `XREADGROUP`/`XAUTOCLAIM` consume loop driving those handlers, a concrete `ffprobe`/FFmpeg media extractor for `media-ts`, and flipping the services from the inline pipeline to the stream path (this last step needs a real-Redis integration test). Day 07 (model-py) stays blocked behind it.
 
 ## Sprint Table
 
 | Milestone | Date | Theme | Planned features | Exit criteria |
 | --- | --- | --- | --- | --- |
 | Day 01 | 2026-06-22 | Foundation baseline | Compose health checks and shared contracts | Implemented: Compose config validates; core DTOs are test-covered |
-| Day 02 | 2026-06-23 | Database and auth boundary | jobs/job_events schema, Keycloak JWT validation, admin role extraction | Owner fields persist; `/v1/*` auth boundary is enforced |
+| Day 02 | 2026-06-23 | Database and auth boundary | jobs/job_events schema, Keycloak JWT validation, admin role extraction | Implemented: Owner fields persist; `/v1/*` auth boundary is enforced |
 | Day 03 | 2026-06-24 | API and dashboard shell | Owner-scoped job APIs and authenticated dashboard workflow | User can create and track a mock job |
 | Day 04 | 2026-06-25 | Admin and media validation | Admin all-jobs view and media signature/ffprobe validation | Admin metadata is scoped; invalid media is rejected early |
 | Day 05 | 2026-06-26 | Media normalization and bus contracts | `MediaPolicy`, FFmpeg normalization, Redis Streams schemas | Accepted media has normalized WAV metadata; stream contracts are canonical |
@@ -73,6 +73,27 @@ Day 01 is complete enough to be treated as sprint foundation:
 - `packages/shared` owns canonical stream names, consumer groups, dead-letter stream names, default media policy, job/event/list DTOs, and stream envelope helpers.
 - `media-ts` and `worker-ts` use the shared default media policy instead of local copies.
 - Verification has passed for shared/media/model/worker tests, typecheck, build, Compose config, and graphify update.
+
+## Implemented Day 02 Baseline
+
+Day 02 is complete in the working tree:
+
+- `packages/db` owns the `jobs` / `job_events` schema, including owner identity columns and the owner/status indexes (T03).
+- `services/api-ts` enforces the auth boundary behind one `Principal` abstraction (`src/auth.ts`, T04):
+  - `AUTH_ENABLED=true` requires a verified Keycloak bearer JWT on every `/v1/*` route (issuer + audience checked via JWKS); `/healthz` stays public.
+  - Roles are read from `realm_access.roles` and `resource_access[KEYCLOAK_AUDIENCE].roles`; admin is any of `AUTH_ADMIN_ROLES` (default `audioscratch-admin`).
+  - `AUTH_ENABLED=false` keeps the trusted `x-audioscratch-*` dev-header shim for local/mock runs and CI.
+  - Upload now persists full owner identity (subject, issuer, username, email, display name); `latest-active`, `result`, and `delete` are owner-scoped, closing the prior unauthenticated/unscoped gaps.
+- Verification: `api-ts` typecheck, build, and the full vitest suite pass (expanded auth unit tests and an `auth-boundary` integration test); the existing header-shim dashboard tests remain green.
+
+## Implemented T10 — Consumer-group bootstrap (Day 05 prerequisite)
+
+The named prerequisite for the Day 06 keystone is landed:
+
+- `packages/shared/src/bus-runtime.ts` provides `ensureConsumerGroup` (idempotent `XGROUP CREATE … MKSTREAM`, swallowing `BUSYGROUP`), `bootstrapConsumerGroups`, and `defaultConsumerGroupSpecs` covering every canonical stream/group pair from `audioStreamNames` × `streamConsumerGroups`.
+- `worker-ts` calls `bootstrapConsumerGroups(...)` at startup, so the canonical groups (and their streams, via `MKSTREAM`) exist before any consumer reads or producer writes.
+- Verification: `packages/shared` vitest passes (19 tests, including 7 new `bus-runtime` tests for create/idempotency/error-rethrow/spec-coverage); `worker-ts` typecheck, build, and tests (21) remain green.
+- Known follow-up for Day 06: the inline `worker-ts` loop still reads `audio.jobs` under the legacy group `workers` rather than the canonical `audio-workers`; reconcile this when the orchestrator consume loop replaces the inline path.
 
 ## Delivery Visualization
 

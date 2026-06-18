@@ -12,6 +12,7 @@ import { RedisStreamsBus, type RedisStreamsLike } from "@audioscratch/shared/src
 import { ensureSchema, pool, type Queryable } from "./db.js";
 import { RedisJobQueue } from "./queue.js";
 import { SlidingWindowRateLimiter } from "./rate-limit.js";
+import { authConfigFromEnv, createPrincipalResolver, type AuthConfig, type TokenVerifier } from "./auth.js";
 
 const maxUploadBytesRaw = process.env.MAX_UPLOAD_BYTES ?? "52428800";
 const parsedMaxUpload = Number.parseInt(maxUploadBytesRaw, 10);
@@ -26,10 +27,6 @@ const allowedOrigins = (process.env.API_ALLOWED_ORIGINS ?? "http://localhost:300
 
 const uploadRateLimitMax = Math.max(1, Number.parseInt(process.env.UPLOAD_RATE_LIMIT_MAX ?? "5", 10) || 5);
 const uploadRateLimitWindowSeconds = Math.max(1, Number.parseInt(process.env.UPLOAD_RATE_LIMIT_WINDOW_SECONDS ?? "60", 10) || 60);
-const uploadRateLimiter = new SlidingWindowRateLimiter({
-  max: uploadRateLimitMax,
-  windowMs: uploadRateLimitWindowSeconds * 1000
-});
 
 export type ApiDb = Queryable & { end?(): Promise<void> };
 export type ApiRedis = RedisStreamsLike & {
@@ -43,17 +40,9 @@ export type BuildServerOptions = {
   redis?: ApiRedis;
   skipSchema?: boolean;
   skipStorage?: boolean;
+  auth?: AuthConfig;
+  verifyToken?: TokenVerifier;
 };
-
-type Principal = {
-  subject: string;
-  roles: string[];
-  isAdmin: boolean;
-};
-
-function enforceUploadRateLimit(): { limited: boolean; retryAfter: number } {
-  return uploadRateLimiter.check();
-}
 
 function error(code: string, message: string, statusCode: number, details: Record<string, unknown> = {}) {
   return { statusCode, body: { error: { code, message, details } } };
@@ -84,20 +73,18 @@ function artifactStorageKeys(row: { id: string; storage_key?: string; metadata_j
   return [...keys];
 }
 
-function principalFromHeaders(headers: Record<string, unknown>): Principal {
-  const subject = typeof headers["x-audioscratch-subject"] === "string" ? headers["x-audioscratch-subject"] : "local-user";
-  const rolesHeader = typeof headers["x-audioscratch-roles"] === "string" ? headers["x-audioscratch-roles"] : "";
-  const roles = rolesHeader.split(",").map((role) => role.trim()).filter(Boolean);
-  return { subject, roles, isAdmin: roles.includes("audioscratch-admin") };
-}
-
 function owner(row: Record<string, any>) {
   return {
     subject: row.owner_subject,
+    issuer: row.owner_issuer,
     username: row.owner_username,
     email: row.owner_email,
     display_name: row.owner_display_name
   };
+}
+
+function canAccessJob(principal: { subject: string; isAdmin: boolean }, row: { owner_subject?: string | null }) {
+  return principal.isAdmin || row.owner_subject === principal.subject;
 }
 
 function serializeJob(row: Record<string, any>, includeOwner: boolean) {
@@ -140,6 +127,21 @@ export async function buildServer(options: BuildServerOptions = {}) {
   const jobQueue = new RedisJobQueue(redis, queueName);
   const streams = new RedisStreamsBus(redis);
 
+  const authConfig = options.auth ?? authConfigFromEnv();
+  const resolvePrincipal = createPrincipalResolver(authConfig, options.verifyToken);
+  const uploadRateLimiters = new Map<string, SlidingWindowRateLimiter>();
+  const enforceUploadRateLimit = (subject: string): { limited: boolean; retryAfter: number } => {
+    let limiter = uploadRateLimiters.get(subject);
+    if (!limiter) {
+      limiter = new SlidingWindowRateLimiter({
+        max: uploadRateLimitMax,
+        windowMs: uploadRateLimitWindowSeconds * 1000
+      });
+      uploadRateLimiters.set(subject, limiter);
+    }
+    return limiter.check();
+  };
+
   const app = Fastify({ logger: true, bodyLimit: maxUploadBytes + 1024 * 1024 });
   await app.register(cors, { origin: allowedOrigins, methods: ["GET", "POST", "DELETE", "OPTIONS"] });
   await app.register(multipart, { limits: { fileSize: maxUploadBytes, files: 1 } });
@@ -177,8 +179,22 @@ export async function buildServer(options: BuildServerOptions = {}) {
     }
   });
 
+  app.get("/v1/me", async (request) => {
+    const principal = await resolvePrincipal(request);
+    return {
+      subject: principal.subject,
+      issuer: principal.issuer ?? null,
+      username: principal.username ?? null,
+      email: principal.email ?? null,
+      display_name: principal.displayName ?? null,
+      roles: principal.roles,
+      is_admin: principal.isAdmin
+    };
+  });
+
   app.post("/v1/audio-jobs", async (request, reply) => {
-    const rateCheck = enforceUploadRateLimit();
+    const principal = await resolvePrincipal(request);
+    const rateCheck = enforceUploadRateLimit(principal.subject);
     if (rateCheck.limited) {
       reply.header("retry-after", rateCheck.retryAfter);
       const result = error("RATE_LIMITED", `Too many uploads; limit is ${uploadRateLimitMax} per ${uploadRateLimitWindowSeconds}s.`, 429, {
@@ -224,14 +240,24 @@ export async function buildServer(options: BuildServerOptions = {}) {
 
     let insertedRow: { created_at: Date } | null = null;
     try {
-      const principal = principalFromHeaders(request.headers);
       const inserted = await db.query(
         `
-        insert into jobs (id, status, original_filename, content_type_reported, size_bytes, storage_key, owner_subject)
-        values ($1, 'queued', $2, $3, $4, $5, $6)
+        insert into jobs (id, status, original_filename, content_type_reported, size_bytes, storage_key, owner_subject, owner_issuer, owner_username, owner_email, owner_display_name)
+        values ($1, 'queued', $2, $3, $4, $5, $6, $7, $8, $9, $10)
         returning created_at
         `,
-        [jobId, safeDisplayFilename(part.filename), part.mimetype, size, `uploads/${jobId}.bin`, principal.subject]
+        [
+          jobId,
+          safeDisplayFilename(part.filename),
+          part.mimetype,
+          size,
+          `uploads/${jobId}.bin`,
+          principal.subject,
+          principal.issuer ?? null,
+          principal.username ?? null,
+          principal.email ?? null,
+          principal.displayName ?? null
+        ]
       );
       insertedRow = inserted.rows[0] as { created_at: Date };
     } catch (err) {
@@ -258,14 +284,17 @@ export async function buildServer(options: BuildServerOptions = {}) {
   });
 
   app.get("/v1/audio-jobs/latest-active", async (request, reply) => {
+    const principal = await resolvePrincipal(request);
+    const ownerSubject = principal.isAdmin ? null : principal.subject;
     const result = await db.query(
       `
       select id, status, created_at from jobs
       where status = any($1::text[])
+        and ($2::text is null or owner_subject = $2)
       order by created_at desc
       limit 1
       `,
-      [activeJobStatuses]
+      [activeJobStatuses, ownerSubject]
     );
     const row = result.rows[0];
     if (!row) {
@@ -277,10 +306,10 @@ export async function buildServer(options: BuildServerOptions = {}) {
 
   app.get("/v1/audio-jobs/:jobId", async (request, reply) => {
     const { jobId } = request.params as { jobId: string };
-    const principal = principalFromHeaders(request.headers);
+    const principal = await resolvePrincipal(request);
     const result = await db.query("select * from jobs where id = $1", [jobId]);
     const row = result.rows[0];
-    if (!row || (!principal.isAdmin && row.owner_subject && row.owner_subject !== principal.subject)) {
+    if (!row || !canAccessJob(principal, row)) {
       const notFound = error("JOB_NOT_FOUND", "Job was not found.", 404);
       return reply.status(notFound.statusCode).send(notFound.body);
     }
@@ -288,7 +317,7 @@ export async function buildServer(options: BuildServerOptions = {}) {
   });
 
   app.get("/v1/audio-jobs", async (request) => {
-    const principal = principalFromHeaders(request.headers);
+    const principal = await resolvePrincipal(request);
     const query = request.query as { scope?: string };
     const all = principal.isAdmin && query.scope === "all";
     const ownerSubject = all ? null : principal.subject;
@@ -303,7 +332,7 @@ export async function buildServer(options: BuildServerOptions = {}) {
   });
 
   app.get("/v1/events", async (request) => {
-    const principal = principalFromHeaders(request.headers);
+    const principal = await resolvePrincipal(request);
     const query = request.query as { scope?: string };
     const all = principal.isAdmin && query.scope === "all";
     const ownerSubject = all ? null : principal.subject;
@@ -330,7 +359,7 @@ export async function buildServer(options: BuildServerOptions = {}) {
   });
 
   app.post("/v1/audio-jobs/:jobId/resume", async (request, reply) => {
-    const principal = principalFromHeaders(request.headers);
+    const principal = await resolvePrincipal(request);
     if (!principal.isAdmin) {
       const forbidden = error("FORBIDDEN", "Only audioscratch-admin can resume jobs.", 403);
       return reply.status(forbidden.statusCode).send(forbidden.body);
@@ -365,9 +394,10 @@ export async function buildServer(options: BuildServerOptions = {}) {
 
   app.get("/v1/audio-jobs/:jobId/result", async (request, reply) => {
     const { jobId } = request.params as { jobId: string };
+    const principal = await resolvePrincipal(request);
     const result = await db.query("select * from jobs where id = $1", [jobId]);
     const row = result.rows[0];
-    if (!row) {
+    if (!row || !canAccessJob(principal, row)) {
       const notFound = error("JOB_NOT_FOUND", "Job was not found.", 404);
       return reply.status(notFound.statusCode).send(notFound.body);
     }
@@ -386,9 +416,10 @@ export async function buildServer(options: BuildServerOptions = {}) {
 
   app.delete("/v1/audio-jobs/:jobId", async (request, reply) => {
     const { jobId } = request.params as { jobId: string };
-    const result = await db.query("select id, status, storage_key, metadata_json from jobs where id = $1", [jobId]);
+    const principal = await resolvePrincipal(request);
+    const result = await db.query("select id, status, storage_key, metadata_json, owner_subject from jobs where id = $1", [jobId]);
     const row = result.rows[0];
-    if (!row) {
+    if (!row || !canAccessJob(principal, row)) {
       const notFound = error("JOB_NOT_FOUND", "Job was not found.", 404);
       return reply.status(notFound.statusCode).send(notFound.body);
     }

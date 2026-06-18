@@ -13,6 +13,7 @@
     "@fastify/cors": "11.2.0",
     "@fastify/multipart": "9.3.0",
     "fastify": "5.8.5",
+    "jose": "^5.9.6",
     "pg": "8.16.3",
     "redis": "5.10.0"
   },

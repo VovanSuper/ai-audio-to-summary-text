@@ -243,7 +243,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "web_package",
-      "community": 19,
+      "community": 64,
       "norm_label": "package.json"
     },
     {
@@ -253,7 +253,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "web_package_name",
-      "community": 19,
+      "community": 64,
       "norm_label": "name"
     },
     {
@@ -263,7 +263,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "web_package_version",
-      "community": 19,
+      "community": 64,
       "norm_label": "version"
     },
     {
@@ -273,7 +273,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "web_package_private",
-      "community": 19,
+      "community": 64,
       "norm_label": "private"
     },
     {
@@ -283,7 +283,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "web_package_type",
-      "community": 19,
+      "community": 64,
       "norm_label": "type"
     },
     {
@@ -1485,7 +1485,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "db_schema",
-      "community": 1,
+      "community": 80,
       "norm_label": "schema.py"
     },
     {
@@ -1495,7 +1495,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "db_schema_rationale_1",
-      "community": 1,
+      "community": 80,
       "norm_label": "single source of truth for the audioscratch2 database schema.  the sql file li"
     },
     {
@@ -1615,7 +1615,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "shared_package_scripts_typecheck",
-      "community": 32,
+      "community": 12,
       "norm_label": "typecheck"
     },
     {
@@ -1625,7 +1625,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "shared_package_devdependencies",
-      "community": 89,
+      "community": 12,
       "norm_label": "devdependencies"
     },
     {
@@ -1635,7 +1635,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "shared_package_devdependencies_typescript",
-      "community": 89,
+      "community": 12,
       "norm_label": "typescript"
     },
     {
@@ -1645,8 +1645,78 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "shared_package_devdependencies_vitest",
-      "community": 89,
+      "community": 12,
       "norm_label": "vitest"
+    },
+    {
+      "label": "bus-runtime.ts",
+      "file_type": "code",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_bus_runtime",
+      "community": 91,
+      "norm_label": "bus-runtime.ts"
+    },
+    {
+      "label": "ConsumerGroupRedis",
+      "file_type": "code",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L11",
+      "_origin": "ast",
+      "id": "src_bus_runtime_consumergroupredis",
+      "community": 91,
+      "norm_label": "consumergroupredis"
+    },
+    {
+      "label": "ConsumerGroupSpec",
+      "file_type": "code",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "src_bus_runtime_consumergroupspec",
+      "community": 91,
+      "norm_label": "consumergroupspec"
+    },
+    {
+      "label": "isBusyGroupError()",
+      "file_type": "code",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L27",
+      "_origin": "ast",
+      "id": "src_bus_runtime_isbusygrouperror",
+      "community": 91,
+      "norm_label": "isbusygrouperror()"
+    },
+    {
+      "label": "ensureConsumerGroup()",
+      "file_type": "code",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L36",
+      "_origin": "ast",
+      "id": "src_bus_runtime_ensureconsumergroup",
+      "community": 91,
+      "norm_label": "ensureconsumergroup()"
+    },
+    {
+      "label": "bootstrapConsumerGroups()",
+      "file_type": "code",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L52",
+      "_origin": "ast",
+      "id": "src_bus_runtime_bootstrapconsumergroups",
+      "community": 91,
+      "norm_label": "bootstrapconsumergroups()"
+    },
+    {
+      "label": "defaultConsumerGroupSpecs",
+      "file_type": "code",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L66",
+      "_origin": "ast",
+      "id": "src_bus_runtime_defaultconsumergroupspecs",
+      "community": 91,
+      "norm_label": "defaultconsumergroupspecs"
     },
     {
       "label": "contracts.ts",
@@ -1715,7 +1785,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "src_contracts_audiostreamnames",
-      "community": 61,
+      "community": 91,
       "norm_label": "audiostreamnames"
     },
     {
@@ -1725,7 +1795,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "src_contracts_streamconsumergroups",
-      "community": 47,
+      "community": 91,
       "norm_label": "streamconsumergroups"
     },
     {
@@ -1755,7 +1825,7 @@
       "source_location": "L86",
       "_origin": "ast",
       "id": "src_contracts_streamenvelope",
-      "community": 66,
+      "community": 61,
       "norm_label": "streamenvelope"
     },
     {
@@ -1875,7 +1945,7 @@
       "source_location": "L184",
       "_origin": "ast",
       "id": "src_contracts_createstreamenvelope",
-      "community": 82,
+      "community": 30,
       "norm_label": "createstreamenvelope()"
     },
     {
@@ -2015,7 +2085,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "src_streams_redisstreamsbus",
-      "community": 66,
+      "community": 61,
       "norm_label": "redisstreamsbus"
     },
     {
@@ -2025,7 +2095,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "src_streams_redisstreamsbus_constructor",
-      "community": 66,
+      "community": 61,
       "norm_label": ".constructor()"
     },
     {
@@ -2035,7 +2105,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "src_streams_redisstreamsbus_publish",
-      "community": 66,
+      "community": 61,
       "norm_label": ".publish()"
     },
     {
@@ -2045,7 +2115,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "src_streams_redisstreamsbus_parse",
-      "community": 66,
+      "community": 61,
       "norm_label": ".parse()"
     },
     {
@@ -2055,7 +2125,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "src_streams_redisstreamsbus_handlemessage",
-      "community": 66,
+      "community": 61,
       "norm_label": ".handlemessage()"
     },
     {
@@ -2065,7 +2135,7 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "src_streams_redisstreamsbus_publishdeadletter",
-      "community": 66,
+      "community": 61,
       "norm_label": ".publishdeadletter()"
     },
     {
@@ -2077,6 +2147,36 @@
       "id": "src_streams_streamidempotencykey",
       "community": 61,
       "norm_label": "streamidempotencykey()"
+    },
+    {
+      "label": "bus-runtime.test.ts",
+      "file_type": "code",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "test_bus_runtime_test",
+      "community": 91,
+      "norm_label": "bus-runtime.test.ts"
+    },
+    {
+      "label": "FakeGroupRedis",
+      "file_type": "code",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "test_bus_runtime_test_fakegroupredis",
+      "community": 91,
+      "norm_label": "fakegroupredis"
+    },
+    {
+      "label": ".xGroupCreate()",
+      "file_type": "code",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "test_bus_runtime_test_fakegroupredis_xgroupcreate",
+      "community": 91,
+      "norm_label": ".xgroupcreate()"
     },
     {
       "label": "contracts.test.ts",
@@ -2825,7 +2925,7 @@
       "source_location": "L238",
       "_origin": "ast",
       "id": "app_main_healthz",
-      "community": 4,
+      "community": 1,
       "norm_label": "healthz()"
     },
     {
@@ -2945,7 +3045,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "protocol",
-      "community": 3,
+      "community": 80,
       "norm_label": "protocol"
     },
     {
@@ -3065,7 +3165,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_queue",
-      "community": 1,
+      "community": 3,
       "norm_label": "test_queue.py"
     },
     {
@@ -3075,7 +3175,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "tests_test_queue_fakeredis",
-      "community": 1,
+      "community": 3,
       "norm_label": "fakeredis"
     },
     {
@@ -3085,7 +3185,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "tests_test_queue_fakeredis_init",
-      "community": 1,
+      "community": 3,
       "norm_label": ".__init__()"
     },
     {
@@ -3095,7 +3195,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "tests_test_queue_fakeredis_lpush",
-      "community": 1,
+      "community": 3,
       "norm_label": ".lpush()"
     },
     {
@@ -3105,7 +3205,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "tests_test_queue_fakeredis_lrem",
-      "community": 1,
+      "community": 3,
       "norm_label": ".lrem()"
     },
     {
@@ -3115,7 +3215,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "tests_test_queue_test_redis_job_queue_wraps_api_enqueue_and_remove",
-      "community": 1,
+      "community": 3,
       "norm_label": "test_redis_job_queue_wraps_api_enqueue_and_remove()"
     },
     {
@@ -3185,7 +3285,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "api_ts_package",
-      "community": 84,
+      "community": 12,
       "norm_label": "package.json"
     },
     {
@@ -3195,7 +3295,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "api_ts_package_name",
-      "community": 84,
+      "community": 12,
       "norm_label": "name"
     },
     {
@@ -3205,7 +3305,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "api_ts_package_version",
-      "community": 84,
+      "community": 12,
       "norm_label": "version"
     },
     {
@@ -3215,7 +3315,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "api_ts_package_private",
-      "community": 84,
+      "community": 12,
       "norm_label": "private"
     },
     {
@@ -3225,7 +3325,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "api_ts_package_type",
-      "community": 84,
+      "community": 12,
       "norm_label": "type"
     },
     {
@@ -3319,10 +3419,20 @@
       "norm_label": "fastify"
     },
     {
-      "label": "pg",
+      "label": "jose",
       "file_type": "code",
       "source_file": "services/api-ts/package.json",
       "source_location": "L16",
+      "_origin": "ast",
+      "id": "api_ts_package_dependencies_jose",
+      "community": 81,
+      "norm_label": "jose"
+    },
+    {
+      "label": "pg",
+      "file_type": "code",
+      "source_file": "services/api-ts/package.json",
+      "source_location": "L17",
       "_origin": "ast",
       "id": "api_ts_package_dependencies_pg",
       "community": 81,
@@ -3332,7 +3442,7 @@
       "label": "redis",
       "file_type": "code",
       "source_file": "services/api-ts/package.json",
-      "source_location": "L17",
+      "source_location": "L18",
       "_origin": "ast",
       "id": "api_ts_package_dependencies_redis",
       "community": 81,
@@ -3342,7 +3452,7 @@
       "label": "devDependencies",
       "file_type": "code",
       "source_file": "services/api-ts/package.json",
-      "source_location": "L19",
+      "source_location": "L20",
       "_origin": "ast",
       "id": "api_ts_package_devdependencies",
       "community": 85,
@@ -3352,7 +3462,7 @@
       "label": "@types/node",
       "file_type": "code",
       "source_file": "services/api-ts/package.json",
-      "source_location": "L20",
+      "source_location": "L21",
       "_origin": "ast",
       "id": "api_ts_package_devdependencies_types_node",
       "community": 85,
@@ -3362,7 +3472,7 @@
       "label": "@types/pg",
       "file_type": "code",
       "source_file": "services/api-ts/package.json",
-      "source_location": "L21",
+      "source_location": "L22",
       "_origin": "ast",
       "id": "api_ts_package_devdependencies_types_pg",
       "community": 85,
@@ -3372,7 +3482,7 @@
       "label": "typescript",
       "file_type": "code",
       "source_file": "services/api-ts/package.json",
-      "source_location": "L22",
+      "source_location": "L23",
       "_origin": "ast",
       "id": "api_ts_package_devdependencies_typescript",
       "community": 85,
@@ -3382,11 +3492,171 @@
       "label": "vitest",
       "file_type": "code",
       "source_file": "services/api-ts/package.json",
-      "source_location": "L23",
+      "source_location": "L24",
       "_origin": "ast",
       "id": "api_ts_package_devdependencies_vitest",
       "community": 85,
       "norm_label": "vitest"
+    },
+    {
+      "label": "auth.ts",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_auth",
+      "community": 19,
+      "norm_label": "auth.ts"
+    },
+    {
+      "label": "Principal",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "src_auth_principal",
+      "community": 19,
+      "norm_label": "principal"
+    },
+    {
+      "label": "AuthConfig",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "src_auth_authconfig",
+      "community": 19,
+      "norm_label": "authconfig"
+    },
+    {
+      "label": "VerifiedClaims",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L29",
+      "_origin": "ast",
+      "id": "src_auth_verifiedclaims",
+      "community": 19,
+      "norm_label": "verifiedclaims"
+    },
+    {
+      "label": "TokenVerifier",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L40",
+      "_origin": "ast",
+      "id": "src_auth_tokenverifier",
+      "community": 55,
+      "norm_label": "tokenverifier"
+    },
+    {
+      "label": "PrincipalResolver",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L42",
+      "_origin": "ast",
+      "id": "src_auth_principalresolver",
+      "community": 19,
+      "norm_label": "principalresolver"
+    },
+    {
+      "label": "unauthorized()",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L46",
+      "_origin": "ast",
+      "id": "src_auth_unauthorized",
+      "community": 19,
+      "norm_label": "unauthorized()"
+    },
+    {
+      "label": "authConfigFromEnv()",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L53",
+      "_origin": "ast",
+      "id": "src_auth_authconfigfromenv",
+      "community": 19,
+      "norm_label": "authconfigfromenv()"
+    },
+    {
+      "label": "asString()",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L67",
+      "_origin": "ast",
+      "id": "src_auth_asstring",
+      "community": 19,
+      "norm_label": "asstring()"
+    },
+    {
+      "label": "ExtractPrincipalOptions",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L71",
+      "_origin": "ast",
+      "id": "src_auth_extractprincipaloptions",
+      "community": 19,
+      "norm_label": "extractprincipaloptions"
+    },
+    {
+      "label": "collectRoles()",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L76",
+      "_origin": "ast",
+      "id": "src_auth_collectroles",
+      "community": 19,
+      "norm_label": "collectroles()"
+    },
+    {
+      "label": "extractPrincipalFromClaims()",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L94",
+      "_origin": "ast",
+      "id": "src_auth_extractprincipalfromclaims",
+      "community": 19,
+      "norm_label": "extractprincipalfromclaims()"
+    },
+    {
+      "label": "principalFromHeaders()",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L109",
+      "_origin": "ast",
+      "id": "src_auth_principalfromheaders",
+      "community": 19,
+      "norm_label": "principalfromheaders()"
+    },
+    {
+      "label": "bearerToken()",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L124",
+      "_origin": "ast",
+      "id": "src_auth_bearertoken",
+      "community": 19,
+      "norm_label": "bearertoken()"
+    },
+    {
+      "label": "createJoseVerifier()",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L131",
+      "_origin": "ast",
+      "id": "src_auth_createjoseverifier",
+      "community": 19,
+      "norm_label": "createjoseverifier()"
+    },
+    {
+      "label": "createPrincipalResolver()",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L154",
+      "_origin": "ast",
+      "id": "src_auth_createprincipalresolver",
+      "community": 19,
+      "norm_label": "createprincipalresolver()"
     },
     {
       "label": "db.ts",
@@ -3395,7 +3665,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "services_api_ts_src_db_ts_src_db",
-      "community": 4,
+      "community": 69,
       "norm_label": "db.ts"
     },
     {
@@ -3405,7 +3675,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "services_api_ts_src_db_ts_src_db_pool",
-      "community": 5,
+      "community": 69,
       "norm_label": "pool"
     },
     {
@@ -3415,7 +3685,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "services_api_ts_src_db_ts_src_db_here",
-      "community": 4,
+      "community": 69,
       "norm_label": "here"
     },
     {
@@ -3425,7 +3695,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "services_api_ts_src_db_ts_src_db_schemapath",
-      "community": 4,
+      "community": 69,
       "norm_label": "schemapath"
     },
     {
@@ -3435,7 +3705,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "services_api_ts_src_db_ts_src_db_schemasql",
-      "community": 4,
+      "community": 69,
       "norm_label": "schemasql"
     },
     {
@@ -3455,7 +3725,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "services_api_ts_src_db_ts_src_db_ensureschema",
-      "community": 4,
+      "community": 69,
       "norm_label": "ensureschema()"
     },
     {
@@ -3475,7 +3745,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "services_api_ts_src_queue_ts_src_queue_redisjobqueue",
-      "community": 82,
+      "community": 30,
       "norm_label": "redisjobqueue"
     },
     {
@@ -3485,7 +3755,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "services_api_ts_src_queue_ts_src_queue_redisjobqueue_constructor",
-      "community": 82,
+      "community": 30,
       "norm_label": ".constructor()"
     },
     {
@@ -3495,7 +3765,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "services_api_ts_src_queue_ts_src_queue_redisjobqueue_enqueue",
-      "community": 82,
+      "community": 30,
       "norm_label": ".enqueue()"
     },
     {
@@ -3505,7 +3775,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "services_api_ts_src_queue_ts_src_queue_redisjobqueue_remove",
-      "community": 82,
+      "community": 30,
       "norm_label": ".remove()"
     },
     {
@@ -3515,7 +3785,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_rate_limit",
-      "community": 4,
+      "community": 52,
       "norm_label": "rate-limit.ts"
     },
     {
@@ -3525,7 +3795,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_rate_limit_ratelimitcheckresult",
-      "community": 4,
+      "community": 52,
       "norm_label": "ratelimitcheckresult"
     },
     {
@@ -3535,7 +3805,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "src_rate_limit_slidingwindowratelimiter",
-      "community": 4,
+      "community": 52,
       "norm_label": "slidingwindowratelimiter"
     },
     {
@@ -3545,7 +3815,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "src_rate_limit_slidingwindowratelimiter_constructor",
-      "community": 4,
+      "community": 52,
       "norm_label": ".constructor()"
     },
     {
@@ -3555,7 +3825,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "src_rate_limit_slidingwindowratelimiter_check",
-      "community": 4,
+      "community": 52,
       "norm_label": ".check()"
     },
     {
@@ -3565,7 +3835,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "src_rate_limit_slidingwindowratelimiter_reset",
-      "community": 4,
+      "community": 52,
       "norm_label": ".reset()"
     },
     {
@@ -3582,7 +3852,7 @@
       "label": "parsedMaxUpload",
       "file_type": "code",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L17",
+      "source_location": "L18",
       "_origin": "ast",
       "id": "src_server_parsedmaxupload",
       "community": 4,
@@ -3592,7 +3862,7 @@
       "label": "allowedOrigins",
       "file_type": "code",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L22",
+      "source_location": "L23",
       "_origin": "ast",
       "id": "src_server_allowedorigins",
       "community": 4,
@@ -3602,7 +3872,7 @@
       "label": "uploadRateLimitMax",
       "file_type": "code",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L27",
+      "source_location": "L28",
       "_origin": "ast",
       "id": "src_server_uploadratelimitmax",
       "community": 4,
@@ -3612,77 +3882,47 @@
       "label": "uploadRateLimitWindowSeconds",
       "file_type": "code",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L28",
+      "source_location": "L29",
       "_origin": "ast",
       "id": "src_server_uploadratelimitwindowseconds",
       "community": 4,
       "norm_label": "uploadratelimitwindowseconds"
     },
     {
-      "label": "uploadRateLimiter",
-      "file_type": "code",
-      "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L29",
-      "_origin": "ast",
-      "id": "src_server_uploadratelimiter",
-      "community": 4,
-      "norm_label": "uploadratelimiter"
-    },
-    {
       "label": "ApiDb",
       "file_type": "code",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L34",
+      "source_location": "L31",
       "_origin": "ast",
       "id": "src_server_apidb",
-      "community": 4,
+      "community": 55,
       "norm_label": "apidb"
     },
     {
       "label": "ApiRedis",
       "file_type": "code",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L35",
+      "source_location": "L32",
       "_origin": "ast",
       "id": "src_server_apiredis",
-      "community": 4,
+      "community": 55,
       "norm_label": "apiredis"
     },
     {
       "label": "BuildServerOptions",
       "file_type": "code",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L41",
+      "source_location": "L38",
       "_origin": "ast",
       "id": "src_server_buildserveroptions",
       "community": 4,
       "norm_label": "buildserveroptions"
     },
     {
-      "label": "Principal",
-      "file_type": "code",
-      "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L48",
-      "_origin": "ast",
-      "id": "src_server_principal",
-      "community": 4,
-      "norm_label": "principal"
-    },
-    {
-      "label": "enforceUploadRateLimit()",
-      "file_type": "code",
-      "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L54",
-      "_origin": "ast",
-      "id": "src_server_enforceuploadratelimit",
-      "community": 4,
-      "norm_label": "enforceuploadratelimit()"
-    },
-    {
       "label": "error()",
       "file_type": "code",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L58",
+      "source_location": "L47",
       "_origin": "ast",
       "id": "src_server_error",
       "community": 4,
@@ -3692,7 +3932,7 @@
       "label": "safeDisplayFilename()",
       "file_type": "code",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L62",
+      "source_location": "L51",
       "_origin": "ast",
       "id": "src_server_safedisplayfilename",
       "community": 4,
@@ -3702,7 +3942,7 @@
       "label": "jobCreatedPayload()",
       "file_type": "code",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L66",
+      "source_location": "L55",
       "_origin": "ast",
       "id": "src_server_jobcreatedpayload",
       "community": 4,
@@ -3712,37 +3952,37 @@
       "label": "artifactStorageKeys()",
       "file_type": "code",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L78",
+      "source_location": "L67",
       "_origin": "ast",
       "id": "src_server_artifactstoragekeys",
-      "community": 1,
-      "norm_label": "artifactstoragekeys()"
-    },
-    {
-      "label": "principalFromHeaders()",
-      "file_type": "code",
-      "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L87",
-      "_origin": "ast",
-      "id": "src_server_principalfromheaders",
       "community": 4,
-      "norm_label": "principalfromheaders()"
+      "norm_label": "artifactstoragekeys()"
     },
     {
       "label": "owner()",
       "file_type": "code",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L94",
+      "source_location": "L76",
       "_origin": "ast",
       "id": "src_server_owner",
       "community": 4,
       "norm_label": "owner()"
     },
     {
+      "label": "canAccessJob()",
+      "file_type": "code",
+      "source_file": "services/api-ts/src/server.ts",
+      "source_location": "L86",
+      "_origin": "ast",
+      "id": "src_server_canaccessjob",
+      "community": 4,
+      "norm_label": "canaccessjob()"
+    },
+    {
       "label": "serializeJob()",
       "file_type": "code",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L103",
+      "source_location": "L90",
       "_origin": "ast",
       "id": "src_server_serializejob",
       "community": 4,
@@ -3752,11 +3992,181 @@
       "label": "buildServer()",
       "file_type": "code",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L133",
+      "source_location": "L120",
       "_origin": "ast",
       "id": "src_server_buildserver",
       "community": 4,
       "norm_label": "buildserver()"
+    },
+    {
+      "label": "auth-boundary.test.ts",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test",
+      "community": 55,
+      "norm_label": "auth-boundary.test.ts"
+    },
+    {
+      "label": "authConfig",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L7",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test_authconfig",
+      "community": 55,
+      "norm_label": "authconfig"
+    },
+    {
+      "label": "verifyToken()",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L15",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test_verifytoken",
+      "community": 55,
+      "norm_label": "verifytoken()"
+    },
+    {
+      "label": "FakeDb",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L21",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test_fakedb",
+      "community": 55,
+      "norm_label": "fakedb"
+    },
+    {
+      "label": ".query()",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L29",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test_fakedb_query",
+      "community": 55,
+      "norm_label": ".query()"
+    },
+    {
+      "label": ".end()",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L47",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test_fakedb_end",
+      "community": 55,
+      "norm_label": ".end()"
+    },
+    {
+      "label": ".job()",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L49",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test_fakedb_job",
+      "community": 55,
+      "norm_label": ".job()"
+    },
+    {
+      "label": "FakeRedis",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L77",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test_fakeredis",
+      "community": 55,
+      "norm_label": "fakeredis"
+    },
+    {
+      "label": ".connect()",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L79",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test_fakeredis_connect",
+      "community": 55,
+      "norm_label": ".connect()"
+    },
+    {
+      "label": ".quit()",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L80",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test_fakeredis_quit",
+      "community": 55,
+      "norm_label": ".quit()"
+    },
+    {
+      "label": ".ping()",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L81",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test_fakeredis_ping",
+      "community": 55,
+      "norm_label": ".ping()"
+    },
+    {
+      "label": ".xAdd()",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L82",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test_fakeredis_xadd",
+      "community": 55,
+      "norm_label": ".xadd()"
+    },
+    {
+      "label": ".xAck()",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L86",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test_fakeredis_xack",
+      "community": 55,
+      "norm_label": ".xack()"
+    },
+    {
+      "label": "makeApp()",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L89",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test_makeapp",
+      "community": 4,
+      "norm_label": "makeapp()"
+    },
+    {
+      "label": "multipartAudioPayload()",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L97",
+      "_origin": "ast",
+      "id": "test_auth_boundary_test_multipartaudiopayload",
+      "community": 55,
+      "norm_label": "multipartaudiopayload()"
+    },
+    {
+      "label": "auth.test.ts",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth.test.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "test_auth_test",
+      "community": 19,
+      "norm_label": "auth.test.ts"
+    },
+    {
+      "label": "adminRoles",
+      "file_type": "code",
+      "source_file": "services/api-ts/test/auth.test.ts",
+      "source_location": "L14",
+      "_origin": "ast",
+      "id": "test_auth_test_adminroles",
+      "community": 19,
+      "norm_label": "adminroles"
     },
     {
       "label": "dashboard.test.ts",
@@ -3765,7 +4175,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "test_dashboard_test",
-      "community": 4,
+      "community": 55,
       "norm_label": "dashboard.test.ts"
     },
     {
@@ -3775,7 +4185,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "test_dashboard_test_fakedb",
-      "community": 4,
+      "community": 55,
       "norm_label": "fakedb"
     },
     {
@@ -3785,7 +4195,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "test_dashboard_test_fakedb_query",
-      "community": 4,
+      "community": 55,
       "norm_label": ".query()"
     },
     {
@@ -3795,7 +4205,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "test_dashboard_test_fakedb_end",
-      "community": 4,
+      "community": 55,
       "norm_label": ".end()"
     },
     {
@@ -3805,7 +4215,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "test_dashboard_test_fakedb_job",
-      "community": 4,
+      "community": 55,
       "norm_label": ".job()"
     },
     {
@@ -3815,7 +4225,7 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "test_dashboard_test_fakedb_event",
-      "community": 4,
+      "community": 55,
       "norm_label": ".event()"
     },
     {
@@ -3825,7 +4235,7 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "test_dashboard_test_fakeredis",
-      "community": 4,
+      "community": 55,
       "norm_label": "fakeredis"
     },
     {
@@ -3835,7 +4245,7 @@
       "source_location": "L90",
       "_origin": "ast",
       "id": "test_dashboard_test_fakeredis_connect",
-      "community": 4,
+      "community": 55,
       "norm_label": ".connect()"
     },
     {
@@ -3845,7 +4255,7 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "test_dashboard_test_fakeredis_quit",
-      "community": 4,
+      "community": 55,
       "norm_label": ".quit()"
     },
     {
@@ -3855,7 +4265,7 @@
       "source_location": "L92",
       "_origin": "ast",
       "id": "test_dashboard_test_fakeredis_ping",
-      "community": 4,
+      "community": 55,
       "norm_label": ".ping()"
     },
     {
@@ -3865,7 +4275,7 @@
       "source_location": "L93",
       "_origin": "ast",
       "id": "test_dashboard_test_fakeredis_xadd",
-      "community": 4,
+      "community": 55,
       "norm_label": ".xadd()"
     },
     {
@@ -3875,7 +4285,7 @@
       "source_location": "L97",
       "_origin": "ast",
       "id": "test_dashboard_test_fakeredis_xack",
-      "community": 4,
+      "community": 55,
       "norm_label": ".xack()"
     },
     {
@@ -3935,7 +4345,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "test_rate_limit_test",
-      "community": 4,
+      "community": 52,
       "norm_label": "rate-limit.test.ts"
     },
     {
@@ -4155,7 +4565,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "media_ts_package_dependencies",
-      "community": 90,
+      "community": 12,
       "norm_label": "dependencies"
     },
     {
@@ -4165,7 +4575,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "media_ts_package_dependencies_audioscratch_shared",
-      "community": 90,
+      "community": 12,
       "norm_label": "@audioscratch/shared"
     },
     {
@@ -4265,7 +4675,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "services_media_ts_src_main_ts_src_main",
-      "community": 5,
+      "community": 23,
       "norm_label": "main.ts"
     },
     {
@@ -5115,7 +5525,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_mark_failed",
-      "community": 3,
+      "community": 80,
       "norm_label": "test_mark_failed.py"
     },
     {
@@ -5125,7 +5535,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "tests_test_mark_failed_fakeconnection",
-      "community": 3,
+      "community": 80,
       "norm_label": "fakeconnection"
     },
     {
@@ -5135,7 +5545,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "tests_test_mark_failed_fakeconnection_init",
-      "community": 3,
+      "community": 80,
       "norm_label": ".__init__()"
     },
     {
@@ -5145,7 +5555,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "tests_test_mark_failed_fakeconnection_execute",
-      "community": 3,
+      "community": 80,
       "norm_label": ".execute()"
     },
     {
@@ -5155,7 +5565,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "tests_test_mark_failed_test_mark_failed_persists_explicit_error_code",
-      "community": 3,
+      "community": 80,
       "norm_label": "test_mark_failed_persists_explicit_error_code()"
     },
     {
@@ -5165,7 +5575,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "tests_test_mark_failed_test_mark_failed_defaults_to_internal_error_code",
-      "community": 3,
+      "community": 80,
       "norm_label": "test_mark_failed_defaults_to_internal_error_code()"
     },
     {
@@ -5175,7 +5585,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "tests_test_mark_failed_test_mark_failed_truncates_long_message",
-      "community": 3,
+      "community": 80,
       "norm_label": "test_mark_failed_truncates_long_message()"
     },
     {
@@ -5185,7 +5595,7 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "tests_test_mark_failed_test_mark_failed_normalises_blank_message",
-      "community": 3,
+      "community": 80,
       "norm_label": "test_mark_failed_normalises_blank_message()"
     },
     {
@@ -5195,7 +5605,7 @@
       "source_location": "L69",
       "_origin": "ast",
       "id": "tests_test_mark_failed_test_mark_failed_is_noop_when_cancelled",
-      "community": 3,
+      "community": 80,
       "norm_label": "test_mark_failed_is_noop_when_cancelled()"
     },
     {
@@ -5205,7 +5615,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_model_cache",
-      "community": 83,
+      "community": 95,
       "norm_label": "test_model_cache.py"
     },
     {
@@ -5215,7 +5625,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "tests_test_model_cache_install_fake_faster_whisper",
-      "community": 83,
+      "community": 95,
       "norm_label": "_install_fake_faster_whisper()"
     },
     {
@@ -5225,7 +5635,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "tests_test_model_cache_test_faster_whisper_model_is_singleton_with_same_options",
-      "community": 83,
+      "community": 95,
       "norm_label": "test_faster_whisper_model_is_singleton_with_same_options()"
     },
     {
@@ -5235,7 +5645,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "tests_test_model_cache_test_faster_whisper_model_reloads_when_options_change",
-      "community": 83,
+      "community": 95,
       "norm_label": "test_faster_whisper_model_reloads_when_options_change()"
     },
     {
@@ -5245,7 +5655,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "tests_test_model_cache_test_faster_whisper_model_reloads_when_model_changes",
-      "community": 83,
+      "community": 95,
       "norm_label": "test_faster_whisper_model_reloads_when_model_changes()"
     },
     {
@@ -5255,7 +5665,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "tests_test_model_cache_test_reset_clears_cache",
-      "community": 83,
+      "community": 95,
       "norm_label": "test_reset_clears_cache()"
     },
     {
@@ -5265,7 +5675,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_pipeline",
-      "community": 52,
+      "community": 56,
       "norm_label": "test_pipeline.py"
     },
     {
@@ -5275,7 +5685,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_detect_audio_signature_accepts_modern_audio_headers",
-      "community": 52,
+      "community": 56,
       "norm_label": "test_detect_audio_signature_accepts_modern_audio_headers()"
     },
     {
@@ -5285,7 +5695,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_detect_audio_signature_rejects_plain_text_disguised_as_audio",
-      "community": 52,
+      "community": 56,
       "norm_label": "test_detect_audio_signature_rejects_plain_text_disguised_as_audio()"
     },
     {
@@ -5295,7 +5705,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_group_words_by_speaker_merges_adjacent_words",
-      "community": 55,
+      "community": 66,
       "norm_label": "test_group_words_by_speaker_merges_adjacent_words()"
     },
     {
@@ -5305,7 +5715,7 @@
       "source_location": "L61",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_mock_summary_uses_russian_transcript_and_speaker_notes",
-      "community": 52,
+      "community": 56,
       "norm_label": "test_mock_summary_uses_russian_transcript_and_speaker_notes()"
     },
     {
@@ -5325,7 +5735,7 @@
       "source_location": "L92",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_summary_json_parser_repairs_truncated_object_string",
-      "community": 52,
+      "community": 56,
       "norm_label": "test_summary_json_parser_repairs_truncated_object_string()"
     },
     {
@@ -5335,7 +5745,7 @@
       "source_location": "L102",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_summary_json_parser_repairs_unescaped_quotes_inside_strings",
-      "community": 52,
+      "community": 56,
       "norm_label": "test_summary_json_parser_repairs_unescaped_quotes_inside_strings()"
     },
     {
@@ -5345,7 +5755,7 @@
       "source_location": "L125",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_openai_compatible_summary_uses_lm_studio_chat_completions",
-      "community": 52,
+      "community": 56,
       "norm_label": "test_openai_compatible_summary_uses_lm_studio_chat_completions()"
     },
     {
@@ -5355,7 +5765,7 @@
       "source_location": "L171",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_openai_compatible_summary_retries_once_after_invalid_json",
-      "community": 52,
+      "community": 56,
       "norm_label": "test_openai_compatible_summary_retries_once_after_invalid_json()"
     },
     {
@@ -5365,7 +5775,7 @@
       "source_location": "L211",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_ordered_pipeline_stages_exposes_ui_visible_worker_progress",
-      "community": 52,
+      "community": 56,
       "norm_label": "test_ordered_pipeline_stages_exposes_ui_visible_worker_progress()"
     },
     {
@@ -5375,7 +5785,7 @@
       "source_location": "L222",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_assign_speakers_to_words_uses_maximum_overlap",
-      "community": 55,
+      "community": 56,
       "norm_label": "test_assign_speakers_to_words_uses_maximum_overlap()"
     },
     {
@@ -5385,7 +5795,7 @@
       "source_location": "L238",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_assign_speakers_to_words_marks_unknown_without_overlap",
-      "community": 55,
+      "community": 56,
       "norm_label": "test_assign_speakers_to_words_marks_unknown_without_overlap()"
     },
     {
@@ -5395,7 +5805,7 @@
       "source_location": "L246",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_assign_speakers_to_words_uses_tolerance_for_small_boundary_gaps",
-      "community": 55,
+      "community": 56,
       "norm_label": "test_assign_speakers_to_words_uses_tolerance_for_small_boundary_gaps()"
     },
     {
@@ -5405,7 +5815,7 @@
       "source_location": "L256",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_resolve_diarization_kwargs_supports_min_max_speaker_hints",
-      "community": 56,
+      "community": 82,
       "norm_label": "test_resolve_diarization_kwargs_supports_min_max_speaker_hints()"
     },
     {
@@ -5415,7 +5825,7 @@
       "source_location": "L264",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_resolve_diarization_kwargs_prefers_exact_speaker_count",
-      "community": 56,
+      "community": 82,
       "norm_label": "test_resolve_diarization_kwargs_prefers_exact_speaker_count()"
     },
     {
@@ -5425,7 +5835,7 @@
       "source_location": "L272",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_extract_diarization_turns_supports_pyannote_v4_output",
-      "community": 56,
+      "community": 82,
       "norm_label": "test_extract_diarization_turns_supports_pyannote_v4_output()"
     },
     {
@@ -5435,7 +5845,7 @@
       "source_location": "L291",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_resolve_asr_runtime_options_uses_quantized_cpu_defaults",
-      "community": 52,
+      "community": 56,
       "norm_label": "test_resolve_asr_runtime_options_uses_quantized_cpu_defaults()"
     },
     {
@@ -5455,7 +5865,7 @@
       "source_location": "L309",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_transcribe_audio_uses_faster_whisper_provider",
-      "community": 52,
+      "community": 56,
       "norm_label": "test_transcribe_audio_uses_faster_whisper_provider()"
     },
     {
@@ -5465,7 +5875,7 @@
       "source_location": "L329",
       "_origin": "ast",
       "id": "tests_test_pipeline_test_run_with_stage_heartbeat_reports_progress_while_task_runs",
-      "community": 52,
+      "community": 84,
       "norm_label": "test_run_with_stage_heartbeat_reports_progress_while_task_runs()"
     },
     {
@@ -5475,7 +5885,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_worker_recovery",
-      "community": 3,
+      "community": 80,
       "norm_label": "test_worker_recovery.py"
     },
     {
@@ -5485,7 +5895,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakeacquire",
-      "community": 3,
+      "community": 80,
       "norm_label": "fakeacquire"
     },
     {
@@ -5495,7 +5905,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakeacquire_init",
-      "community": 3,
+      "community": 80,
       "norm_label": ".__init__()"
     },
     {
@@ -5505,7 +5915,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakeacquire_aenter",
-      "community": 3,
+      "community": 80,
       "norm_label": ".__aenter__()"
     },
     {
@@ -5515,7 +5925,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakeacquire_aexit",
-      "community": 3,
+      "community": 80,
       "norm_label": ".__aexit__()"
     },
     {
@@ -5525,7 +5935,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakepool",
-      "community": 3,
+      "community": 80,
       "norm_label": "fakepool"
     },
     {
@@ -5535,7 +5945,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakepool_init",
-      "community": 3,
+      "community": 80,
       "norm_label": ".__init__()"
     },
     {
@@ -5545,7 +5955,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakepool_acquire",
-      "community": 3,
+      "community": 80,
       "norm_label": ".acquire()"
     },
     {
@@ -5555,7 +5965,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakeconnection",
-      "community": 3,
+      "community": 80,
       "norm_label": "fakeconnection"
     },
     {
@@ -5565,7 +5975,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakeconnection_init",
-      "community": 3,
+      "community": 80,
       "norm_label": ".__init__()"
     },
     {
@@ -5575,7 +5985,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakeconnection_fetch",
-      "community": 3,
+      "community": 80,
       "norm_label": ".fetch()"
     },
     {
@@ -5585,7 +5995,7 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakeconnection_fetchrow",
-      "community": 3,
+      "community": 80,
       "norm_label": ".fetchrow()"
     },
     {
@@ -5595,7 +6005,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakeredis",
-      "community": 3,
+      "community": 80,
       "norm_label": "fakeredis"
     },
     {
@@ -5605,7 +6015,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakeredis_init",
-      "community": 3,
+      "community": 80,
       "norm_label": ".__init__()"
     },
     {
@@ -5615,7 +6025,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakeredis_lpush",
-      "community": 3,
+      "community": 80,
       "norm_label": ".lpush()"
     },
     {
@@ -5625,7 +6035,7 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakeredis_lrem",
-      "community": 3,
+      "community": 80,
       "norm_label": ".lrem()"
     },
     {
@@ -5635,7 +6045,7 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_fakeredis_brpop",
-      "community": 3,
+      "community": 80,
       "norm_label": ".brpop()"
     },
     {
@@ -5645,7 +6055,7 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_test_claim_queued_job_is_atomic_and_sets_worker_lease",
-      "community": 3,
+      "community": 80,
       "norm_label": "test_claim_queued_job_is_atomic_and_sets_worker_lease()"
     },
     {
@@ -5655,7 +6065,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_test_claim_queued_job_returns_none_when_status_changed_or_cancelled",
-      "community": 3,
+      "community": 80,
       "norm_label": "test_claim_queued_job_returns_none_when_status_changed_or_cancelled()"
     },
     {
@@ -5665,7 +6075,7 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_test_requeue_stale_jobs_pushes_returned_jobs_once",
-      "community": 3,
+      "community": 80,
       "norm_label": "test_requeue_stale_jobs_pushes_returned_jobs_once()"
     },
     {
@@ -5675,7 +6085,7 @@
       "source_location": "L110",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_test_requeue_stale_jobs_ignores_non_stale_active_jobs",
-      "community": 3,
+      "community": 80,
       "norm_label": "test_requeue_stale_jobs_ignores_non_stale_active_jobs()"
     },
     {
@@ -5685,7 +6095,7 @@
       "source_location": "L121",
       "_origin": "ast",
       "id": "tests_test_worker_recovery_test_redis_job_queue_wraps_list_operations",
-      "community": 3,
+      "community": 80,
       "norm_label": "test_redis_job_queue_wraps_list_operations()"
     },
     {
@@ -5695,7 +6105,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "worker_alignment",
-      "community": 55,
+      "community": 66,
       "norm_label": "alignment.py"
     },
     {
@@ -5705,7 +6115,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "worker_alignment_overlap_seconds",
-      "community": 55,
+      "community": 66,
       "norm_label": "_overlap_seconds()"
     },
     {
@@ -5715,7 +6125,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "worker_alignment_speaker_for_interval",
-      "community": 55,
+      "community": 66,
       "norm_label": "speaker_for_interval()"
     },
     {
@@ -5725,7 +6135,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "services_worker_py_worker_alignment_py_any",
-      "community": 55,
+      "community": 66,
       "norm_label": "any"
     },
     {
@@ -5735,7 +6145,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "worker_alignment_assign_speakers_to_words",
-      "community": 55,
+      "community": 56,
       "norm_label": "assign_speakers_to_words()"
     },
     {
@@ -5745,7 +6155,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "worker_alignment_normalize_speaker",
-      "community": 55,
+      "community": 66,
       "norm_label": "normalize_speaker()"
     },
     {
@@ -5755,7 +6165,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "worker_alignment_group_words_by_speaker",
-      "community": 55,
+      "community": 66,
       "norm_label": "group_words_by_speaker()"
     },
     {
@@ -5765,7 +6175,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "worker_diarization",
-      "community": 56,
+      "community": 82,
       "norm_label": "diarization.py"
     },
     {
@@ -5775,7 +6185,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "worker_diarization_pyannote_diarize",
-      "community": 56,
+      "community": 82,
       "norm_label": "pyannote_diarize()"
     },
     {
@@ -5785,7 +6195,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "services_worker_py_worker_diarization_py_path",
-      "community": 56,
+      "community": 82,
       "norm_label": "path"
     },
     {
@@ -5795,7 +6205,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "services_worker_py_worker_diarization_py_any",
-      "community": 56,
+      "community": 82,
       "norm_label": "any"
     },
     {
@@ -5805,7 +6215,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "worker_diarization_resolve_diarization_kwargs",
-      "community": 56,
+      "community": 82,
       "norm_label": "resolve_diarization_kwargs()"
     },
     {
@@ -5815,7 +6225,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "worker_diarization_extract_diarization_turns",
-      "community": 56,
+      "community": 82,
       "norm_label": "extract_diarization_turns()"
     },
     {
@@ -5825,7 +6235,7 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "worker_diarization_diarize_audio",
-      "community": 56,
+      "community": 82,
       "norm_label": "diarize_audio()"
     },
     {
@@ -5835,7 +6245,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "worker_job_repository",
-      "community": 3,
+      "community": 80,
       "norm_label": "job_repository.py"
     },
     {
@@ -5845,7 +6255,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "worker_job_repository_poollike",
-      "community": 3,
+      "community": 80,
       "norm_label": "poollike"
     },
     {
@@ -5855,7 +6265,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "worker_job_repository_poollike_acquire",
-      "community": 3,
+      "community": 80,
       "norm_label": ".acquire()"
     },
     {
@@ -5865,7 +6275,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "services_worker_py_worker_job_repository_py_any",
-      "community": 3,
+      "community": 80,
       "norm_label": "any"
     },
     {
@@ -5875,7 +6285,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "worker_job_repository_jobqueuelike",
-      "community": 3,
+      "community": 80,
       "norm_label": "jobqueuelike"
     },
     {
@@ -5885,7 +6295,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "worker_job_repository_jobqueuelike_enqueue",
-      "community": 3,
+      "community": 80,
       "norm_label": ".enqueue()"
     },
     {
@@ -5895,7 +6305,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "worker_job_repository_log",
-      "community": 1,
+      "community": 80,
       "norm_label": "log()"
     },
     {
@@ -5905,7 +6315,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "worker_job_repository_claim_queued_job",
-      "community": 3,
+      "community": 80,
       "norm_label": "claim_queued_job()"
     },
     {
@@ -5915,7 +6325,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "services_worker_py_worker_job_repository_py_uuid",
-      "community": 3,
+      "community": 80,
       "norm_label": "uuid"
     },
     {
@@ -5925,7 +6335,7 @@
       "source_location": "L62",
       "_origin": "ast",
       "id": "worker_job_repository_requeue_stale_jobs",
-      "community": 3,
+      "community": 80,
       "norm_label": "requeue_stale_jobs()"
     },
     {
@@ -5935,7 +6345,7 @@
       "source_location": "L89",
       "_origin": "ast",
       "id": "worker_job_repository_set_status",
-      "community": 3,
+      "community": 80,
       "norm_label": "set_status()"
     },
     {
@@ -5945,7 +6355,7 @@
       "source_location": "L116",
       "_origin": "ast",
       "id": "worker_job_repository_update_media_info",
-      "community": 3,
+      "community": 80,
       "norm_label": "update_media_info()"
     },
     {
@@ -5955,7 +6365,7 @@
       "source_location": "L140",
       "_origin": "ast",
       "id": "worker_job_repository_mark_rejected",
-      "community": 3,
+      "community": 80,
       "norm_label": "mark_rejected()"
     },
     {
@@ -5965,7 +6375,7 @@
       "source_location": "L169",
       "_origin": "ast",
       "id": "worker_job_repository_mark_failed",
-      "community": 3,
+      "community": 80,
       "norm_label": "mark_failed()"
     },
     {
@@ -5975,7 +6385,7 @@
       "source_location": "L194",
       "_origin": "ast",
       "id": "worker_job_repository_mark_completed",
-      "community": 3,
+      "community": 80,
       "norm_label": "mark_completed()"
     },
     {
@@ -5985,7 +6395,7 @@
       "source_location": "L232",
       "_origin": "ast",
       "id": "worker_job_repository_cleanup_old_jobs",
-      "community": 3,
+      "community": 80,
       "norm_label": "cleanup_old_jobs()"
     },
     {
@@ -5995,7 +6405,7 @@
       "source_location": "L258",
       "_origin": "ast",
       "id": "worker_job_repository_parse_json_field",
-      "community": 3,
+      "community": 80,
       "norm_label": "parse_json_field()"
     },
     {
@@ -6005,7 +6415,7 @@
       "source_location": "L233",
       "_origin": "ast",
       "id": "worker_job_repository_rationale_233",
-      "community": 3,
+      "community": 80,
       "norm_label": "delete completed/rejected/failed jobs older than `retention_seconds` and return"
     },
     {
@@ -6035,7 +6445,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "worker_main_handle_job",
-      "community": 1,
+      "community": 80,
       "norm_label": "handle_job()"
     },
     {
@@ -6045,7 +6455,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "services_worker_py_worker_main_py_pool",
-      "community": 1,
+      "community": 80,
       "norm_label": "pool"
     },
     {
@@ -6055,7 +6465,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "services_worker_py_worker_main_py_uuid",
-      "community": 1,
+      "community": 80,
       "norm_label": "uuid"
     },
     {
@@ -6065,7 +6475,7 @@
       "source_location": "L85",
       "_origin": "ast",
       "id": "worker_main_cache_models_with_heartbeat",
-      "community": 1,
+      "community": 84,
       "norm_label": "cache_models_with_heartbeat()"
     },
     {
@@ -6085,7 +6495,7 @@
       "source_location": "L121",
       "_origin": "ast",
       "id": "worker_main_warm_configured_models_cache",
-      "community": 1,
+      "community": 80,
       "norm_label": "warm_configured_models_cache()"
     },
     {
@@ -6095,7 +6505,7 @@
       "source_location": "L128",
       "_origin": "ast",
       "id": "worker_main_warn_mock_in_production",
-      "community": 1,
+      "community": 80,
       "norm_label": "warn_mock_in_production()"
     },
     {
@@ -6125,7 +6535,7 @@
       "source_location": "L172",
       "_origin": "ast",
       "id": "worker_main_preflight_llm_provider",
-      "community": 1,
+      "community": 80,
       "norm_label": "preflight_llm_provider()"
     },
     {
@@ -6135,7 +6545,7 @@
       "source_location": "L225",
       "_origin": "ast",
       "id": "worker_main_retention_cleanup_loop",
-      "community": 1,
+      "community": 80,
       "norm_label": "retention_cleanup_loop()"
     },
     {
@@ -6145,7 +6555,7 @@
       "source_location": "L253",
       "_origin": "ast",
       "id": "worker_main_main",
-      "community": 1,
+      "community": 80,
       "norm_label": "main()"
     },
     {
@@ -6175,7 +6585,7 @@
       "source_location": "L173",
       "_origin": "ast",
       "id": "worker_main_rationale_173",
-      "community": 1,
+      "community": 80,
       "norm_label": "one-shot reachability check for the configured llm provider.      surfaces com"
     },
     {
@@ -6185,7 +6595,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "worker_media",
-      "community": 80,
+      "community": 93,
       "norm_label": "media.py"
     },
     {
@@ -6195,7 +6605,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "worker_media_detect_audio_signature",
-      "community": 52,
+      "community": 56,
       "norm_label": "detect_audio_signature()"
     },
     {
@@ -6205,7 +6615,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "worker_media_run_json_command",
-      "community": 80,
+      "community": 93,
       "norm_label": "run_json_command()"
     },
     {
@@ -6215,7 +6625,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "services_worker_py_worker_media_py_any",
-      "community": 80,
+      "community": 93,
       "norm_label": "any"
     },
     {
@@ -6225,7 +6635,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "worker_media_ffprobe",
-      "community": 80,
+      "community": 93,
       "norm_label": "ffprobe()"
     },
     {
@@ -6235,7 +6645,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "services_worker_py_worker_media_py_path",
-      "community": 80,
+      "community": 93,
       "norm_label": "path"
     },
     {
@@ -6245,7 +6655,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "worker_media_normalize_audio",
-      "community": 80,
+      "community": 93,
       "norm_label": "normalize_audio()"
     },
     {
@@ -6255,7 +6665,7 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "worker_media_validate_probe",
-      "community": 80,
+      "community": 93,
       "norm_label": "validate_probe()"
     },
     {
@@ -6315,7 +6725,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "worker_pipeline",
-      "community": 69,
+      "community": 83,
       "norm_label": "pipeline.py"
     },
     {
@@ -6325,7 +6735,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "worker_pipeline_transcribe_audio",
-      "community": 69,
+      "community": 83,
       "norm_label": "transcribe_audio()"
     },
     {
@@ -6335,7 +6745,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "services_worker_py_worker_pipeline_py_path",
-      "community": 69,
+      "community": 83,
       "norm_label": "path"
     },
     {
@@ -6345,7 +6755,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "services_worker_py_worker_pipeline_py_any",
-      "community": 69,
+      "community": 83,
       "norm_label": "any"
     },
     {
@@ -6355,7 +6765,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "worker_pipeline_openai_compatible_summary",
-      "community": 69,
+      "community": 83,
       "norm_label": "openai_compatible_summary()"
     },
     {
@@ -6365,7 +6775,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "worker_pipeline_report_stage",
-      "community": 69,
+      "community": 83,
       "norm_label": "report_stage()"
     },
     {
@@ -6375,7 +6785,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "worker_pipeline_report_media_info",
-      "community": 69,
+      "community": 83,
       "norm_label": "report_media_info()"
     },
     {
@@ -6385,7 +6795,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "worker_pipeline_process_audio",
-      "community": 69,
+      "community": 83,
       "norm_label": "process_audio()"
     },
     {
@@ -6395,7 +6805,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "worker_progress",
-      "community": 52,
+      "community": 84,
       "norm_label": "progress.py"
     },
     {
@@ -6405,7 +6815,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "worker_progress_run_with_stage_heartbeat",
-      "community": 52,
+      "community": 84,
       "norm_label": "run_with_stage_heartbeat()"
     },
     {
@@ -6415,7 +6825,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "services_worker_py_worker_progress_py_any",
-      "community": 52,
+      "community": 84,
       "norm_label": "any"
     },
     {
@@ -7055,7 +7465,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "services_worker_ts_src_db_ts_src_db",
-      "community": 4,
+      "community": 69,
       "norm_label": "db.ts"
     },
     {
@@ -7065,7 +7475,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "services_worker_ts_src_db_ts_src_db_pool",
-      "community": 4,
+      "community": 69,
       "norm_label": "pool"
     },
     {
@@ -7075,7 +7485,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "services_worker_ts_src_db_ts_src_db_here",
-      "community": 4,
+      "community": 69,
       "norm_label": "here"
     },
     {
@@ -7085,7 +7495,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "services_worker_ts_src_db_ts_src_db_schemapath",
-      "community": 4,
+      "community": 69,
       "norm_label": "schemapath"
     },
     {
@@ -7095,7 +7505,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "services_worker_ts_src_db_ts_src_db_schemasql",
-      "community": 4,
+      "community": 69,
       "norm_label": "schemasql"
     },
     {
@@ -7105,7 +7515,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "services_worker_ts_src_db_ts_src_db_ensureschema",
-      "community": 4,
+      "community": 69,
       "norm_label": "ensureschema()"
     },
     {
@@ -7135,7 +7545,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_job_repository",
-      "community": 5,
+      "community": 23,
       "norm_label": "job-repository.ts"
     },
     {
@@ -7145,7 +7555,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_job_repository_activeworkerstatuses",
-      "community": 5,
+      "community": 23,
       "norm_label": "activeworkerstatuses"
     },
     {
@@ -7155,7 +7565,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "src_job_repository_rejectionerrors",
-      "community": 5,
+      "community": 23,
       "norm_label": "rejectionerrors"
     },
     {
@@ -7165,7 +7575,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "src_job_repository_stagetoerrorcode",
-      "community": 5,
+      "community": 23,
       "norm_label": "stagetoerrorcode"
     },
     {
@@ -7175,7 +7585,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "src_job_repository_queryable",
-      "community": 5,
+      "community": 23,
       "norm_label": "queryable"
     },
     {
@@ -7185,7 +7595,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "src_job_repository_jobqueue",
-      "community": 5,
+      "community": 23,
       "norm_label": "jobqueue"
     },
     {
@@ -7195,7 +7605,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "src_job_repository_log",
-      "community": 5,
+      "community": 23,
       "norm_label": "log()"
     },
     {
@@ -7205,7 +7615,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "src_job_repository_claimqueuedjob",
-      "community": 5,
+      "community": 23,
       "norm_label": "claimqueuedjob()"
     },
     {
@@ -7215,7 +7625,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "src_job_repository_requeuestalejobs",
-      "community": 5,
+      "community": 23,
       "norm_label": "requeuestalejobs()"
     },
     {
@@ -7225,7 +7635,7 @@
       "source_location": "L73",
       "_origin": "ast",
       "id": "src_job_repository_setstatus",
-      "community": 5,
+      "community": 23,
       "norm_label": "setstatus()"
     },
     {
@@ -7235,7 +7645,7 @@
       "source_location": "L82",
       "_origin": "ast",
       "id": "src_job_repository_reportmediainfo",
-      "community": 5,
+      "community": 23,
       "norm_label": "reportmediainfo()"
     },
     {
@@ -7245,7 +7655,7 @@
       "source_location": "L105",
       "_origin": "ast",
       "id": "src_job_repository_markrejected",
-      "community": 5,
+      "community": 23,
       "norm_label": "markrejected()"
     },
     {
@@ -7255,7 +7665,7 @@
       "source_location": "L122",
       "_origin": "ast",
       "id": "src_job_repository_markfailed",
-      "community": 5,
+      "community": 23,
       "norm_label": "markfailed()"
     },
     {
@@ -7265,7 +7675,7 @@
       "source_location": "L134",
       "_origin": "ast",
       "id": "src_job_repository_markcompleted",
-      "community": 5,
+      "community": 23,
       "norm_label": "markcompleted()"
     },
     {
@@ -7275,47 +7685,47 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "services_worker_ts_src_main_ts_src_main",
-      "community": 5,
+      "community": 23,
       "norm_label": "main.ts"
     },
     {
       "label": "jobStaleAfterSeconds",
       "file_type": "code",
       "source_file": "services/worker-ts/src/main.ts",
-      "source_location": "L21",
+      "source_location": "L22",
       "_origin": "ast",
       "id": "src_main_jobstaleafterseconds",
-      "community": 5,
+      "community": 23,
       "norm_label": "jobstaleafterseconds"
     },
     {
       "label": "assertMockOnlyAtStartup()",
       "file_type": "code",
       "source_file": "services/worker-ts/src/main.ts",
-      "source_location": "L24",
+      "source_location": "L25",
       "_origin": "ast",
       "id": "src_main_assertmockonlyatstartup",
-      "community": 5,
+      "community": 23,
       "norm_label": "assertmockonlyatstartup()"
     },
     {
       "label": "handleJob()",
       "file_type": "code",
       "source_file": "services/worker-ts/src/main.ts",
-      "source_location": "L41",
+      "source_location": "L42",
       "_origin": "ast",
       "id": "src_main_handlejob",
-      "community": 5,
+      "community": 23,
       "norm_label": "handlejob()"
     },
     {
       "label": "main()",
       "file_type": "code",
       "source_file": "services/worker-ts/src/main.ts",
-      "source_location": "L81",
+      "source_location": "L82",
       "_origin": "ast",
       "id": "src_main_main",
-      "community": 5,
+      "community": 23,
       "norm_label": "main()"
     },
     {
@@ -8015,7 +8425,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "services_worker_ts_src_queue_ts_src_queue_redisjobqueue_enqueue",
-      "community": 82,
+      "community": 30,
       "norm_label": ".enqueue()"
     },
     {
@@ -8135,7 +8545,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "test_worker_recovery_test",
-      "community": 5,
+      "community": 94,
       "norm_label": "worker-recovery.test.ts"
     },
     {
@@ -8145,7 +8555,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "test_worker_recovery_test_fakepool",
-      "community": 5,
+      "community": 94,
       "norm_label": "fakepool"
     },
     {
@@ -8155,7 +8565,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "test_worker_recovery_test_fakepool_query",
-      "community": 5,
+      "community": 94,
       "norm_label": ".query()"
     },
     {
@@ -8165,7 +8575,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "test_worker_recovery_test_fakeredis",
-      "community": 5,
+      "community": 94,
       "norm_label": "fakeredis"
     },
     {
@@ -8175,7 +8585,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "test_worker_recovery_test_fakeredis_xadd",
-      "community": 5,
+      "community": 94,
       "norm_label": ".xadd()"
     },
     {
@@ -8185,7 +8595,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "test_worker_recovery_test_fakeredis_xack",
-      "community": 5,
+      "community": 94,
       "norm_label": ".xack()"
     },
     {
@@ -8195,7 +8605,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "test_worker_recovery_test_fakeredis_xreadgroup",
-      "community": 5,
+      "community": 94,
       "norm_label": ".xreadgroup()"
     },
     {
@@ -9395,7 +9805,7 @@
       "source_location": "L331",
       "_origin": "ast",
       "id": "docs_api_get_v1_events",
-      "community": 23,
+      "community": 21,
       "norm_label": "get /v1/events"
     },
     {
@@ -9565,7 +9975,7 @@
       "source_location": "L366",
       "_origin": "ast",
       "id": "docs_architecture_progress_reporting_and_ui_notifications",
-      "community": 31,
+      "community": 89,
       "norm_label": "progress reporting and ui notifications"
     },
     {
@@ -9575,7 +9985,7 @@
       "source_location": "L379",
       "_origin": "ast",
       "id": "docs_architecture_how_the_long_running_stages_report_progress",
-      "community": 31,
+      "community": 89,
       "norm_label": "how the long-running stages report progress"
     },
     {
@@ -9585,7 +9995,7 @@
       "source_location": "L391",
       "_origin": "ast",
       "id": "docs_architecture_what_the_user_sees",
-      "community": 31,
+      "community": 89,
       "norm_label": "what the user sees"
     },
     {
@@ -9595,7 +10005,7 @@
       "source_location": "L400",
       "_origin": "ast",
       "id": "docs_architecture_event_and_warning_notifications_users_vs_admins",
-      "community": 31,
+      "community": 89,
       "norm_label": "event and warning notifications (users vs admins)"
     },
     {
@@ -9655,7 +10065,7 @@
       "source_location": "L517",
       "_origin": "ast",
       "id": "docs_architecture_speaker_alignment",
-      "community": 23,
+      "community": 18,
       "norm_label": "speaker alignment"
     },
     {
@@ -10299,10 +10709,30 @@
       "norm_label": "implemented day 01 baseline"
     },
     {
-      "label": "Delivery Visualization",
+      "label": "Implemented Day 02 Baseline",
       "file_type": "document",
       "source_file": "docs/SPRINT_IMPLEMENTATION_PLAN.md",
       "source_location": "L77",
+      "_origin": "ast",
+      "id": "docs_sprint_implementation_plan_implemented_day_02_baseline",
+      "community": 51,
+      "norm_label": "implemented day 02 baseline"
+    },
+    {
+      "label": "Implemented T10 \u2014 Consumer-group bootstrap (Day 05 prerequisite)",
+      "file_type": "document",
+      "source_file": "docs/SPRINT_IMPLEMENTATION_PLAN.md",
+      "source_location": "L89",
+      "_origin": "ast",
+      "id": "docs_sprint_implementation_plan_implemented_t10_consumer_group_bootstrap_day_05_prerequisite",
+      "community": 51,
+      "norm_label": "implemented t10 \u2014 consumer-group bootstrap (day 05 prerequisite)"
+    },
+    {
+      "label": "Delivery Visualization",
+      "file_type": "document",
+      "source_file": "docs/SPRINT_IMPLEMENTATION_PLAN.md",
+      "source_location": "L98",
       "_origin": "ast",
       "id": "docs_sprint_implementation_plan_delivery_visualization",
       "community": 51,
@@ -10312,7 +10742,7 @@
       "label": "Parallel Work Assumptions",
       "file_type": "document",
       "source_file": "docs/SPRINT_IMPLEMENTATION_PLAN.md",
-      "source_location": "L117",
+      "source_location": "L138",
       "_origin": "ast",
       "id": "docs_sprint_implementation_plan_parallel_work_assumptions",
       "community": 51,
@@ -10322,7 +10752,7 @@
       "label": "Definition Of Ready",
       "file_type": "document",
       "source_file": "docs/SPRINT_IMPLEMENTATION_PLAN.md",
-      "source_location": "L129",
+      "source_location": "L150",
       "_origin": "ast",
       "id": "docs_sprint_implementation_plan_definition_of_ready",
       "community": 51,
@@ -10332,7 +10762,7 @@
       "label": "Definition Of Done",
       "file_type": "document",
       "source_file": "docs/SPRINT_IMPLEMENTATION_PLAN.md",
-      "source_location": "L139",
+      "source_location": "L160",
       "_origin": "ast",
       "id": "docs_sprint_implementation_plan_definition_of_done",
       "community": 51,
@@ -10342,7 +10772,7 @@
       "label": "Import Mapping",
       "file_type": "document",
       "source_file": "docs/SPRINT_IMPLEMENTATION_PLAN.md",
-      "source_location": "L149",
+      "source_location": "L170",
       "_origin": "ast",
       "id": "docs_sprint_implementation_plan_import_mapping",
       "community": 51,
@@ -10708,15 +11138,6 @@
       "id": "vscode_settings_python_analysis_extrapaths"
     },
     {
-      "label": "package.json",
-      "file_type": "code",
-      "source_file": "apps/web/package.json",
-      "source_location": "L1",
-      "community": 19,
-      "norm_label": "package.json",
-      "id": "apps_web_package_json"
-    },
-    {
       "label": "str",
       "file_type": "code",
       "source_file": "services/api-py/app/main.py",
@@ -10793,7 +11214,7 @@
       "file_type": "code",
       "source_file": "services/api-ts/test/rate-limit.test.ts",
       "source_location": "L7",
-      "community": 4,
+      "community": 52,
       "norm_label": "limiter",
       "id": "test_rate_limit_test_limiter"
     },
@@ -10802,7 +11223,7 @@
       "file_type": "code",
       "source_file": "services/api-ts/test/rate-limit.test.ts",
       "source_location": "L20",
-      "community": 4,
+      "community": 52,
       "norm_label": "blocked",
       "id": "test_rate_limit_test_blocked"
     },
@@ -10811,7 +11232,7 @@
       "file_type": "code",
       "source_file": "services/worker-py/worker/alignment.py",
       "source_location": "L5",
-      "community": 55,
+      "community": 66,
       "norm_label": "float",
       "id": "services_worker_py_worker_alignment_py_float"
     },
@@ -10820,7 +11241,7 @@
       "file_type": "code",
       "source_file": "services/worker-py/worker/alignment.py",
       "source_location": "L9",
-      "community": 55,
+      "community": 66,
       "norm_label": "str",
       "id": "services_worker_py_worker_alignment_py_str"
     },
@@ -10829,7 +11250,7 @@
       "file_type": "code",
       "source_file": "services/worker-py/worker/diarization.py",
       "source_location": "L7",
-      "community": 56,
+      "community": 82,
       "norm_label": "str",
       "id": "services_worker_py_worker_diarization_py_str"
     },
@@ -10838,7 +11259,7 @@
       "file_type": "code",
       "source_file": "services/worker-py/worker/diarization.py",
       "source_location": "L28",
-      "community": 56,
+      "community": 82,
       "norm_label": "int",
       "id": "services_worker_py_worker_diarization_py_int"
     },
@@ -10847,7 +11268,7 @@
       "file_type": "code",
       "source_file": "services/worker-py/worker/job_repository.py",
       "source_location": "L35",
-      "community": 3,
+      "community": 80,
       "norm_label": "str",
       "id": "services_worker_py_worker_job_repository_py_str"
     },
@@ -10856,7 +11277,7 @@
       "file_type": "code",
       "source_file": "services/worker-py/worker/job_repository.py",
       "source_location": "L38",
-      "community": 3,
+      "community": 80,
       "norm_label": "object",
       "id": "services_worker_py_worker_job_repository_py_object"
     },
@@ -10865,7 +11286,7 @@
       "file_type": "code",
       "source_file": "services/worker-py/worker/job_repository.py",
       "source_location": "L62",
-      "community": 3,
+      "community": 80,
       "norm_label": "int",
       "id": "services_worker_py_worker_job_repository_py_int"
     },
@@ -10874,7 +11295,7 @@
       "file_type": "code",
       "source_file": "services/worker-py/worker/job_repository.py",
       "source_location": "L194",
-      "community": 3,
+      "community": 80,
       "norm_label": "bool",
       "id": "services_worker_py_worker_job_repository_py_bool"
     },
@@ -10883,7 +11304,7 @@
       "file_type": "code",
       "source_file": "services/worker-py/worker/media.py",
       "source_location": "L11",
-      "community": 52,
+      "community": 56,
       "norm_label": "bytes",
       "id": "bytes"
     },
@@ -10892,7 +11313,7 @@
       "file_type": "code",
       "source_file": "services/worker-py/worker/media.py",
       "source_location": "L11",
-      "community": 80,
+      "community": 93,
       "norm_label": "str",
       "id": "services_worker_py_worker_media_py_str"
     },
@@ -10901,7 +11322,7 @@
       "file_type": "code",
       "source_file": "services/worker-py/worker/media.py",
       "source_location": "L27",
-      "community": 80,
+      "community": 93,
       "norm_label": "float",
       "id": "services_worker_py_worker_media_py_float"
     },
@@ -10928,7 +11349,7 @@
       "file_type": "code",
       "source_file": "services/worker-py/worker/pipeline.py",
       "source_location": "L21",
-      "community": 69,
+      "community": 83,
       "norm_label": "str",
       "id": "services_worker_py_worker_pipeline_py_str"
     },
@@ -10937,7 +11358,7 @@
       "file_type": "code",
       "source_file": "services/worker-py/worker/pipeline.py",
       "source_location": "L38",
-      "community": 69,
+      "community": 83,
       "norm_label": "int",
       "id": "services_worker_py_worker_pipeline_py_int"
     },
@@ -10946,7 +11367,7 @@
       "file_type": "code",
       "source_file": "services/worker-py/worker/progress.py",
       "source_location": "L9",
-      "community": 52,
+      "community": 84,
       "norm_label": "float",
       "id": "services_worker_py_worker_progress_py_float"
     },
@@ -11099,7 +11520,7 @@
       "file_type": "code",
       "source_file": "services/worker-ts/test/worker-recovery.test.ts",
       "source_location": "L20",
-      "community": 5,
+      "community": 94,
       "norm_label": ".lpush()",
       "id": "test_worker_recovery_test_fakeredis_lpush"
     },
@@ -11108,7 +11529,7 @@
       "file_type": "code",
       "source_file": "services/worker-ts/test/worker-recovery.test.ts",
       "source_location": "L24",
-      "community": 5,
+      "community": 94,
       "norm_label": ".lrem()",
       "id": "test_worker_recovery_test_fakeredis_lrem"
     },
@@ -11117,7 +11538,7 @@
       "file_type": "code",
       "source_file": "services/worker-ts/test/worker-recovery.test.ts",
       "source_location": "L28",
-      "community": 5,
+      "community": 94,
       "norm_label": ".brpop()",
       "id": "test_worker_recovery_test_fakeredis_brpop"
     },
@@ -11126,7 +11547,7 @@
       "file_type": "code",
       "source_file": "services/worker-ts/test/worker-recovery.test.ts",
       "source_location": "L36",
-      "community": 5,
+      "community": 94,
       "norm_label": "pool",
       "id": "test_worker_recovery_test_pool"
     },
@@ -11135,7 +11556,7 @@
       "file_type": "code",
       "source_file": "services/worker-ts/test/worker-recovery.test.ts",
       "source_location": "L59",
-      "community": 5,
+      "community": 94,
       "norm_label": "redis",
       "id": "test_worker_recovery_test_redis"
     },
@@ -11144,7 +11565,7 @@
       "file_type": "code",
       "source_file": "services/worker-ts/test/worker-recovery.test.ts",
       "source_location": "L60",
-      "community": 5,
+      "community": 94,
       "norm_label": "queue",
       "id": "test_worker_recovery_test_queue"
     },
@@ -11170,7 +11591,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 23,
+      "community": 18,
       "norm_label": "worker-ts (orchestrator)",
       "id": "docs_architecture_worker_ts"
     },
@@ -11287,7 +11708,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 23,
+      "community": 24,
       "norm_label": "audio.jobs stream",
       "id": "docs_architecture_audio_jobs"
     },
@@ -11326,7 +11747,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 23,
+      "community": 21,
       "norm_label": "audio.model.tasks stream",
       "id": "docs_architecture_audio_model_tasks"
     },
@@ -11352,7 +11773,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 23,
+      "community": 21,
       "norm_label": "audio.events stream",
       "id": "docs_architecture_audio_events"
     },
@@ -11469,7 +11890,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 23,
+      "community": 21,
       "norm_label": "job_events table",
       "id": "docs_architecture_job_events_table"
     },
@@ -11963,7 +12384,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 23,
+      "community": 21,
       "norm_label": "adr-015 model steps via task/result streams",
       "id": "docs_decisions_adr_015"
     },
@@ -11989,7 +12410,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 23,
+      "community": 21,
       "norm_label": "adr-017 service bus on redis streams",
       "id": "docs_decisions_adr_017"
     },
@@ -12015,7 +12436,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 23,
+      "community": 21,
       "norm_label": "adr-019 persisted job_events warnings",
       "id": "docs_decisions_adr_019"
     },
@@ -12275,7 +12696,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 69,
+      "community": 83,
       "norm_label": "stage_to_error_code map",
       "id": "worker_job_repository_stage_to_error_code"
     },
@@ -12301,7 +12722,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 69,
+      "community": 83,
       "norm_label": "ordered_pipeline_stages",
       "id": "worker_progress_ordered_pipeline_stages"
     },
@@ -12314,7 +12735,7 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 5,
+      "community": 23,
       "norm_label": "ensureschema",
       "id": "src_db_ensureschema"
     },
@@ -12482,7 +12903,7 @@
       "source_location": "L2",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "apps_web_package_json",
+      "source": "db_package",
       "target": "web_package_name"
     },
     {
@@ -12492,7 +12913,7 @@
       "source_location": "L3",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "apps_web_package_json",
+      "source": "db_package",
       "target": "web_package_version"
     },
     {
@@ -12502,7 +12923,7 @@
       "source_location": "L4",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "apps_web_package_json",
+      "source": "db_package",
       "target": "web_package_private"
     },
     {
@@ -12512,7 +12933,7 @@
       "source_location": "L5",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "apps_web_package_json",
+      "source": "db_package",
       "target": "web_package_type"
     },
     {
@@ -12522,7 +12943,7 @@
       "source_location": "L6",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "apps_web_package_json",
+      "source": "db_package",
       "target": "web_package_scripts"
     },
     {
@@ -12692,7 +13113,7 @@
       "source_location": "L13",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "apps_web_package_json",
+      "source": "db_package",
       "target": "web_package_dependencies"
     },
     {
@@ -12812,7 +13233,7 @@
       "source_location": "L26",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "apps_web_package_json",
+      "source": "db_package",
       "target": "web_package_devdependencies"
     },
     {
@@ -14105,16 +14526,6 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/shared/package.json",
-      "source_location": "L2",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "shared_package",
-      "target": "shared_package_name"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/shared/package.json",
       "source_location": "L12",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -14130,6 +14541,16 @@
       "confidence_score": 1.0,
       "source": "shared_package",
       "target": "shared_package_main"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/package.json",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "shared_package",
+      "target": "shared_package_name"
     },
     {
       "relation": "contains",
@@ -14300,6 +14721,209 @@
       "confidence_score": 1.0,
       "source": "shared_package_devdependencies",
       "target": "shared_package_devdependencies_vitest"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L52",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_bus_runtime",
+      "target": "src_bus_runtime_bootstrapconsumergroups"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L11",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_bus_runtime",
+      "target": "src_bus_runtime_consumergroupredis"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L20",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_bus_runtime",
+      "target": "src_bus_runtime_consumergroupspec"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L66",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_bus_runtime",
+      "target": "src_bus_runtime_defaultconsumergroupspecs"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L36",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_bus_runtime",
+      "target": "src_bus_runtime_ensureconsumergroup"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L27",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_bus_runtime",
+      "target": "src_bus_runtime_isbusygrouperror"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_bus_runtime",
+      "target": "src_contracts"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_bus_runtime",
+      "target": "src_contracts_audiostreamnames"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_bus_runtime",
+      "target": "src_contracts_streamconsumergroups"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_bus_runtime_test",
+      "target": "src_bus_runtime"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_bus_runtime_test",
+      "target": "src_bus_runtime_consumergroupredis"
+    },
+    {
+      "relation": "implements",
+      "context": "type",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_bus_runtime_test_fakegroupredis",
+      "target": "src_bus_runtime_consumergroupredis"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L46",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_bus_runtime_ensureconsumergroup",
+      "target": "src_bus_runtime_isbusygrouperror"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_bus_runtime_test",
+      "target": "src_bus_runtime_isbusygrouperror"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/src/bus-runtime.ts",
+      "source_location": "L59",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_bus_runtime_bootstrapconsumergroups",
+      "target": "src_bus_runtime_ensureconsumergroup"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_bus_runtime_test",
+      "target": "src_bus_runtime_ensureconsumergroup"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "services/worker-ts/src/main.ts",
+      "source_location": "L87",
+      "weight": 1.0,
+      "source": "src_main_main",
+      "target": "src_bus_runtime_bootstrapconsumergroups"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_bus_runtime_test",
+      "target": "src_bus_runtime_bootstrapconsumergroups"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_bus_runtime_test",
+      "target": "src_bus_runtime_defaultconsumergroupspecs"
     },
     {
       "relation": "contains",
@@ -14616,6 +15240,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_bus_runtime_test",
+      "target": "src_contracts"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "packages/shared/test/contracts.test.ts",
       "source_location": "L3",
       "weight": 1.0,
@@ -14670,6 +15305,17 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_bus_runtime_test",
+      "target": "src_contracts_audiostreamnames"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "packages/shared/test/contracts.test.ts",
       "source_location": "L3",
       "weight": 1.0,
@@ -14687,6 +15333,17 @@
       "confidence_score": 1.0,
       "source": "test_streams_test",
       "target": "src_contracts_audiostreamnames"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_bus_runtime_test",
+      "target": "src_contracts_streamconsumergroups"
     },
     {
       "relation": "imports",
@@ -15129,6 +15786,26 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_bus_runtime_test",
+      "target": "test_bus_runtime_test_fakegroupredis"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/shared/test/bus-runtime.test.ts",
+      "source_location": "L17",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_bus_runtime_test_fakegroupredis",
+      "target": "test_bus_runtime_test_fakegroupredis_xgroupcreate"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "packages/shared/test/streams.test.ts",
       "source_location": "L6",
       "weight": 1.0,
@@ -15312,9 +15989,9 @@
       "source_file": "scripts/gitlab-upload-sprints.mjs",
       "source_location": "L127",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "scripts_gitlab_upload_sprints",
-      "target": "scripts_gitlab_upload_sprints_loadenvfile",
-      "confidence_score": 1.0
+      "target": "scripts_gitlab_upload_sprints_loadenvfile"
     },
     {
       "relation": "contains",
@@ -15372,9 +16049,9 @@
       "source_file": "scripts/gitlab-upload-sprints.mjs",
       "source_location": "L136",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "scripts_gitlab_upload_sprints",
-      "target": "scripts_gitlab_upload_sprints_parseenvcontent",
-      "confidence_score": 1.0
+      "target": "scripts_gitlab_upload_sprints_parseenvcontent"
     },
     {
       "relation": "contains",
@@ -15402,9 +16079,9 @@
       "source_file": "scripts/gitlab-upload-sprints.mjs",
       "source_location": "L390",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "scripts_gitlab_upload_sprints",
-      "target": "scripts_gitlab_upload_sprints_resolvegitlabbaseurl",
-      "confidence_score": 1.0
+      "target": "scripts_gitlab_upload_sprints_resolvegitlabbaseurl"
     },
     {
       "relation": "contains",
@@ -15422,9 +16099,9 @@
       "source_file": "scripts/gitlab-upload-sprints.mjs",
       "source_location": "L332",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "scripts_gitlab_upload_sprints",
-      "target": "scripts_gitlab_upload_sprints_unquoteenvvalue",
-      "confidence_score": 1.0
+      "target": "scripts_gitlab_upload_sprints_unquoteenvvalue"
     },
     {
       "relation": "contains",
@@ -15485,9 +16162,9 @@
       "source_file": "scripts/gitlab-upload-sprints.mjs",
       "source_location": "L40",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "scripts_gitlab_upload_sprints_parseargs",
-      "target": "scripts_gitlab_upload_sprints_resolvegitlabbaseurl",
-      "confidence_score": 1.0
+      "target": "scripts_gitlab_upload_sprints_resolvegitlabbaseurl"
     },
     {
       "relation": "imports",
@@ -15639,9 +16316,9 @@
       "source_file": "scripts/gitlab-upload-sprints.mjs",
       "source_location": "L129",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "scripts_gitlab_upload_sprints_loadenvfile",
-      "target": "scripts_gitlab_upload_sprints_parseenvcontent",
-      "confidence_score": 1.0
+      "target": "scripts_gitlab_upload_sprints_parseenvcontent"
     },
     {
       "relation": "calls",
@@ -15650,9 +16327,9 @@
       "source_file": "scripts/gitlab-upload-sprints.mjs",
       "source_location": "L151",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "scripts_gitlab_upload_sprints_main",
-      "target": "scripts_gitlab_upload_sprints_loadenvfile",
-      "confidence_score": 1.0
+      "target": "scripts_gitlab_upload_sprints_loadenvfile"
     },
     {
       "relation": "calls",
@@ -15661,9 +16338,9 @@
       "source_file": "scripts/gitlab-upload-sprints.mjs",
       "source_location": "L145",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "scripts_gitlab_upload_sprints_parseenvcontent",
-      "target": "scripts_gitlab_upload_sprints_unquoteenvvalue",
-      "confidence_score": 1.0
+      "target": "scripts_gitlab_upload_sprints_unquoteenvvalue"
     },
     {
       "relation": "imports",
@@ -15672,9 +16349,9 @@
       "source_file": "scripts/gitlab-upload-sprints.test.mjs",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "scripts_gitlab_upload_sprints_test",
-      "target": "scripts_gitlab_upload_sprints_parseenvcontent",
-      "confidence_score": 1.0
+      "target": "scripts_gitlab_upload_sprints_parseenvcontent"
     },
     {
       "relation": "calls",
@@ -15951,9 +16628,9 @@
       "source_file": "scripts/gitlab-upload-sprints.test.mjs",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "scripts_gitlab_upload_sprints_test",
-      "target": "scripts_gitlab_upload_sprints_resolvegitlabbaseurl",
-      "confidence_score": 1.0
+      "target": "scripts_gitlab_upload_sprints_resolvegitlabbaseurl"
     },
     {
       "relation": "contains",
@@ -18211,6 +18888,16 @@
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "api_ts_package_dependencies",
+      "target": "api_ts_package_dependencies_jose"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/package.json",
+      "source_location": "L16",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "api_ts_package_dependencies",
       "target": "api_ts_package_dependencies_pg"
     },
     {
@@ -18282,6 +18969,420 @@
       "confidence_score": 1.0,
       "source": "media_ts_package",
       "target": "api_ts_package_devdependencies"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L65",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_asstring"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L21",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_authconfig"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L51",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_authconfigfromenv"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L113",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_bearertoken"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L69",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_collectroles"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L120",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_createjoseverifier"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L139",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_createprincipalresolver"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L85",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_extractprincipalfromclaims"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L71",
+      "weight": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_extractprincipaloptions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_principal"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L99",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_principalfromheaders"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L40",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_principalresolver"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L38",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_tokenverifier"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L44",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_unauthorized"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L28",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth",
+      "target": "src_auth_verifiedclaims"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/server.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_server",
+      "target": "src_auth"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test",
+      "target": "src_auth"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_test",
+      "target": "src_auth"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/server.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_server",
+      "target": "src_auth_authconfig"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test",
+      "target": "src_auth_authconfig"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_test",
+      "target": "src_auth_authconfig"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_test",
+      "target": "src_auth_verifiedclaims"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/server.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_server",
+      "target": "src_auth_tokenverifier"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test",
+      "target": "src_auth_tokenverifier"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L87",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth_extractprincipalfromclaims",
+      "target": "src_auth_unauthorized"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/server.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_server",
+      "target": "src_auth_authconfigfromenv"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "services/api-ts/src/server.ts",
+      "source_location": "L133",
+      "weight": 1.0,
+      "source": "src_server_buildserver",
+      "target": "src_auth_authconfigfromenv"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_test",
+      "target": "src_auth_authconfigfromenv"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L86",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth_extractprincipalfromclaims",
+      "target": "src_auth_asstring"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L107",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth_principalfromheaders",
+      "target": "src_auth_asstring"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L88",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth_extractprincipalfromclaims",
+      "target": "src_auth_collectroles"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_test",
+      "target": "src_auth_extractprincipalfromclaims"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_test",
+      "target": "src_auth_principalfromheaders"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_test",
+      "target": "src_auth_bearertoken"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/auth.ts",
+      "source_location": "L143",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_auth_createprincipalresolver",
+      "target": "src_auth_createjoseverifier"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "test_auth_test",
+      "target": "src_auth_createjoseverifier",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/src/server.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_server",
+      "target": "src_auth_createprincipalresolver"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "services/api-ts/src/server.ts",
+      "source_location": "L134",
+      "weight": 1.0,
+      "source": "src_server_buildserver",
+      "target": "src_auth_createprincipalresolver"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_test",
+      "target": "src_auth_createprincipalresolver"
     },
     {
       "relation": "contains",
@@ -18696,16 +19797,6 @@
       "target": "src_rate_limit_slidingwindowratelimiter"
     },
     {
-      "relation": "calls",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "services/api-ts/src/server.ts",
-      "source_location": null,
-      "weight": 1.0,
-      "source": "src_server_enforceuploadratelimit",
-      "target": "src_rate_limit_slidingwindowratelimiter"
-    },
-    {
       "relation": "references",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -18813,11 +19904,11 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L54",
+      "source_location": "L86",
       "weight": 1.0,
-      "confidence_score": 1.0,
       "source": "src_server",
-      "target": "src_server_enforceuploadratelimit"
+      "target": "src_server_canaccessjob",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -18863,26 +19954,6 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L48",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "src_server",
-      "target": "src_server_principal"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L87",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "src_server",
-      "target": "src_server_principalfromheaders"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "services/api-ts/src/server.ts",
       "source_location": "L62",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -18903,16 +19974,6 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "services/api-ts/src/server.ts",
-      "source_location": "L29",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "src_server",
-      "target": "src_server_uploadratelimiter"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "services/api-ts/src/server.ts",
       "source_location": "L27",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -18928,6 +19989,17 @@
       "confidence_score": 1.0,
       "source": "src_server",
       "target": "src_server_uploadratelimitwindowseconds"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test",
+      "target": "src_server"
     },
     {
       "relation": "imports_from",
@@ -18955,6 +20027,28 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test",
+      "target": "src_server_apidb"
+    },
+    {
+      "relation": "implements",
+      "context": "type",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L20",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test_fakedb",
+      "target": "src_server_apidb"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "services/api-ts/test/dashboard.test.ts",
       "source_location": "L4",
       "weight": 1.0,
@@ -18977,6 +20071,28 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test",
+      "target": "src_server_apiredis"
+    },
+    {
+      "relation": "implements",
+      "context": "type",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L65",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test_fakeredis",
+      "target": "src_server_apiredis"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "services/api-ts/test/dashboard.test.ts",
       "source_location": "L4",
       "weight": 1.0,
@@ -18994,16 +20110,6 @@
       "confidence_score": 1.0,
       "source": "test_dashboard_test_fakeredis",
       "target": "src_server_apiredis"
-    },
-    {
-      "relation": "calls",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "services/api-ts/src/server.ts",
-      "source_location": null,
-      "weight": 1.0,
-      "source": "src_server_buildserver",
-      "target": "src_server_enforceuploadratelimit"
     },
     {
       "relation": "calls",
@@ -19102,12 +20208,184 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test",
+      "target": "src_server_buildserver"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L74",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test_makeapp",
+      "target": "src_server_buildserver"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "services/api-ts/test/dashboard.test.ts",
       "source_location": "L4",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "test_dashboard_test",
       "target": "src_server_buildserver"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test",
+      "target": "test_auth_boundary_test_authconfig"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L20",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test",
+      "target": "test_auth_boundary_test_fakedb"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L65",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test",
+      "target": "test_auth_boundary_test_fakeredis"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L73",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test",
+      "target": "test_auth_boundary_test_makeapp"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L97",
+      "weight": 1.0,
+      "source": "test_auth_boundary_test",
+      "target": "test_auth_boundary_test_multipartaudiopayload",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L14",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test",
+      "target": "test_auth_boundary_test_verifytoken"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L36",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test_fakedb",
+      "target": "test_auth_boundary_test_fakedb_end"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L38",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test_fakedb",
+      "target": "test_auth_boundary_test_fakedb_job"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L26",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test_fakedb",
+      "target": "test_auth_boundary_test_fakedb_query"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L66",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test_fakeredis",
+      "target": "test_auth_boundary_test_fakeredis_connect"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L68",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test_fakeredis",
+      "target": "test_auth_boundary_test_fakeredis_ping"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L67",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test_fakeredis",
+      "target": "test_auth_boundary_test_fakeredis_quit"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L70",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test_fakeredis",
+      "target": "test_auth_boundary_test_fakeredis_xack"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth-boundary.test.ts",
+      "source_location": "L69",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_boundary_test_fakeredis",
+      "target": "test_auth_boundary_test_fakeredis_xadd"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "services/api-ts/test/auth.test.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "test_auth_test",
+      "target": "test_auth_test_adminroles"
     },
     {
       "relation": "contains",
@@ -30626,9 +31904,9 @@
       "source_file": "docs/ARCHITECTURE.md",
       "source_location": "L319",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "docs_architecture_architecture",
-      "target": "docs_architecture_bus_configuration",
-      "confidence_score": 1.0
+      "target": "docs_architecture_bus_configuration"
     },
     {
       "relation": "contains",
@@ -30746,9 +32024,9 @@
       "source_file": "docs/ARCHITECTURE.md",
       "source_location": "L366",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "docs_architecture_architecture",
-      "target": "docs_architecture_progress_reporting_and_ui_notifications",
-      "confidence_score": 1.0
+      "target": "docs_architecture_progress_reporting_and_ui_notifications"
     },
     {
       "relation": "contains",
@@ -30856,9 +32134,9 @@
       "source_file": "docs/ARCHITECTURE.md",
       "source_location": "L400",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "docs_architecture_progress_reporting_and_ui_notifications",
-      "target": "docs_architecture_event_and_warning_notifications_users_vs_admins",
-      "confidence_score": 1.0
+      "target": "docs_architecture_event_and_warning_notifications_users_vs_admins"
     },
     {
       "relation": "contains",
@@ -30866,9 +32144,9 @@
       "source_file": "docs/ARCHITECTURE.md",
       "source_location": "L379",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "docs_architecture_progress_reporting_and_ui_notifications",
-      "target": "docs_architecture_how_the_long_running_stages_report_progress",
-      "confidence_score": 1.0
+      "target": "docs_architecture_how_the_long_running_stages_report_progress"
     },
     {
       "relation": "contains",
@@ -30876,9 +32154,9 @@
       "source_file": "docs/ARCHITECTURE.md",
       "source_location": "L391",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "docs_architecture_progress_reporting_and_ui_notifications",
-      "target": "docs_architecture_what_the_user_sees",
-      "confidence_score": 1.0
+      "target": "docs_architecture_what_the_user_sees"
     },
     {
       "relation": "implements",
@@ -31446,9 +32724,29 @@
       "source_file": "docs/SPRINT_IMPLEMENTATION_PLAN.md",
       "source_location": "L68",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "docs_sprint_implementation_plan_two_week_incremental_feature_implementation_plan",
-      "target": "docs_sprint_implementation_plan_implemented_day_01_baseline",
-      "confidence_score": 1.0
+      "target": "docs_sprint_implementation_plan_implemented_day_01_baseline"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/SPRINT_IMPLEMENTATION_PLAN.md",
+      "source_location": "L77",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "docs_sprint_implementation_plan_two_week_incremental_feature_implementation_plan",
+      "target": "docs_sprint_implementation_plan_implemented_day_02_baseline"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/SPRINT_IMPLEMENTATION_PLAN.md",
+      "source_location": "L89",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "docs_sprint_implementation_plan_two_week_incremental_feature_implementation_plan",
+      "target": "docs_sprint_implementation_plan_implemented_t10_consumer_group_bootstrap_day_05_prerequisite"
     },
     {
       "relation": "contains",
@@ -32943,5 +34241,5 @@
       "source_file": "packages/shared/src/contracts.ts"
     }
   ],
-  "built_at_commit": "01659d3e7e74f43aa7615360551043d8797fe349"
+  "built_at_commit": "6cf84c4115a65a91659c2009083f5ecf09ad08b3"
 }
