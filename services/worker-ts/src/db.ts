@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,7 +11,13 @@ export const pool = new Pool({
 });
 
 const here = fileURLToPath(new URL(".", import.meta.url));
-const schemaPath = resolve(here, "..", "..", "..", "packages", "db", "schema.sql");
+const schemaPath = [
+  resolve(here, "..", "..", "..", "packages", "db", "schema.sql"),
+  resolve(here, "..", "..", "..", "..", "packages", "db", "schema.sql"),
+  resolve(process.cwd(), "packages", "db", "schema.sql")
+].find((path) => existsSync(path));
+
+if (!schemaPath) throw new Error("DB_SCHEMA_NOT_FOUND");
 
 export const schemaSql: string = readFileSync(schemaPath, "utf8");
 

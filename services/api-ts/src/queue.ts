@@ -1,5 +1,5 @@
-import { audioStreamNames, createStreamEnvelope } from "@audioscratch/shared/src/contracts.js";
-import { RedisStreamsBus, type RedisStreamsLike } from "@audioscratch/shared/src/streams.js";
+import { audioStreamNames, createStreamEnvelope } from "@audioscratch/shared/src/contracts";
+import { RedisStreamsBus, type RedisStreamsLike } from "@audioscratch/shared/src/streams";
 
 export class RedisJobQueue {
   private readonly bus: RedisStreamsBus;

@@ -1,5 +1,5 @@
-import type { TranscriptSegment, Word } from "./pipeline-contracts.js";
-export { formatAsrProgress } from "./pipeline-progress.js";
+import type { TranscriptSegment, Word } from "./pipeline-contracts";
+export { formatAsrProgress } from "./pipeline-progress";
 
 function normalizeSpeaker(raw: string): string {
   if (raw.startsWith("SPEAKER_")) return `Speaker ${Number(raw.split("_").at(-1)) + 1}`;

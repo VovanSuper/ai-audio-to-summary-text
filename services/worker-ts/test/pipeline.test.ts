@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { detectAudioSignature, formatAsrProgress, groupWordsBySpeaker, mockSummary, normalizeSummary, openAICompatibleSummary, orderedPipelineStages, parseJsonObject } from "../src/pipeline.js";
+import { detectAudioSignature, formatAsrProgress, groupWordsBySpeaker, mockSummary, normalizeSummary, openAICompatibleSummary, orderedPipelineStages, parseJsonObject } from "../src/pipeline";
 
 describe("pipeline", () => {
   afterEach(() => {

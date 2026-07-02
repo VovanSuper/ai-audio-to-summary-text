@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc",
+    "build": "node ../../scripts/build-service.mjs src/main.ts src/healthcheck.ts",
     "start": "node dist/src/main.js",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@audioscratch/shared": "0.0.0"
+    "@audioscratch/shared": "0.0.0",
+    "redis": "^5.10.0"
   },
   "devDependencies": {
     "@types/node": "24.12.3",

@@ -9,7 +9,7 @@ import {
   principalFromHeaders,
   type AuthConfig,
   type VerifiedClaims
-} from "../src/auth.js";
+} from "../src/auth";
 
 const adminRoles = ["audioscratch-admin"];
 

@@ -1,11 +1,6 @@
 {
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2024",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "strict": true,
-    "outDir": "dist",
-    "skipLibCheck": true,
     "types": ["node"]
   },
   "include": ["src/**/*.ts", "test/**/*.ts"]

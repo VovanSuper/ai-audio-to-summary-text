@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { jobCreatedPayload, safeDisplayFilename } from "../src/server.js";
+import { jobCreatedPayload, safeDisplayFilename } from "../src/server";
 
 describe("api contract", () => {
   test("uses shared error response shape", () => {

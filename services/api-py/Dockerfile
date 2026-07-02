@@ -8,12 +8,19 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends gosu \
   && rm -rf /var/lib/apt/lists/*
 
+# uv replaces pip for dependency installation without adding another build-stage registry dependency.
+RUN python -m pip install --no-cache-dir uv==0.11.22
+
 WORKDIR /app
 ENV PYTHONPATH=/app:/app/packages
 ENV PYTHONUNBUFFERED=1
+ENV UV_CACHE_DIR=/tmp/uv-cache
+ENV VIRTUAL_ENV=/opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
+RUN uv venv /opt/venv
 COPY services/api-py/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r /app/requirements.txt
+RUN uv pip install --no-cache -r /app/requirements.txt
 
 COPY services/api-py/app /app/app
 COPY packages /app/packages

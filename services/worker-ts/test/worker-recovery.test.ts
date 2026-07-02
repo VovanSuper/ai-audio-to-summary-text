@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { claimQueuedJob, requeueStaleJobs } from "../src/job-repository.js";
-import { RedisJobQueue } from "../src/queue.js";
+import { streamConsumerGroups } from "@audioscratch/shared/src/contracts";
+import { claimQueuedJob, requeueStaleJobs } from "../src/job-repository";
+import { RedisJobQueue } from "../src/queue";
 
 class FakePool {
   calls: Array<{ sql: string; values: unknown[] }> = [];
@@ -63,7 +64,7 @@ describe("worker recovery", () => {
     const pool = new FakePool();
     pool.queryResults.push({ rows: [{ id: "job-1" }] }, { rows: [] });
     const redis = new FakeRedis();
-    const queue = new RedisJobQueue(redis, "audio.jobs", "workers", "worker-1");
+    const queue = new RedisJobQueue(redis, "audio.jobs", streamConsumerGroups.jobs, "worker-1");
 
     await expect(requeueStaleJobs(pool, queue, 300)).resolves.toEqual(["job-1"]);
     await expect(requeueStaleJobs(pool, queue, 300)).resolves.toEqual([]);
@@ -95,13 +96,13 @@ describe("worker recovery", () => {
         payload: { type: "job.accepted" }
       })
     });
-    const queue = new RedisJobQueue(redis, "audio.jobs", "workers", "worker-1");
+    const queue = new RedisJobQueue(redis, "audio.jobs", streamConsumerGroups.jobs, "worker-1");
 
     await queue.enqueue("job-2");
     await expect(queue.dequeue(5)).resolves.toBe("job-1");
     await queue.remove("job-1");
 
     expect(redis.added[0].stream).toBe("audio.jobs");
-    expect(redis.acked).toEqual([{ stream: "audio.jobs", group: "workers", id: "7-0" }]);
+    expect(redis.acked).toEqual([{ stream: "audio.jobs", group: streamConsumerGroups.jobs, id: "7-0" }]);
   });
 });

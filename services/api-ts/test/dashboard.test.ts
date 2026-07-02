@@ -1,13 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, test } from "vitest";
 
-import { buildServer, type ApiDb, type ApiRedis } from "../src/server.js";
+import type { MediaPolicy } from "@audioscratch/shared/src/contracts";
+import { buildServer, type ApiDb, type ApiRedis } from "../src/server";
 
 class FakeDb implements ApiDb {
   jobs = [
     this.job({ id: "job-owned", owner_subject: "user-1", status: "queued" }),
     this.job({ id: "job-other", owner_subject: "user-2", status: "completed" }),
-    this.job({ id: "job-resumable", owner_subject: "user-2", status: "failed_resumable", resume_stage: "transcribing" })
+    this.job({ id: "job-resumable", owner_subject: "user-2", status: "failed_resumable", resume_stage: "transcribing" }),
+    this.job({ id: "job-media-resumable", owner_subject: "user-2", status: "failed_resumable", resume_stage: "normalizing" })
   ];
   events = [
     this.event({ id: "event-owned", job_id: "job-owned", owner_subject: "user-1" }),
@@ -123,7 +125,7 @@ describe("dashboard API routes", () => {
       headers: { "x-audioscratch-subject": "admin", "x-audioscratch-roles": "audioscratch-admin" }
     });
 
-    expect(jobs.json().items).toHaveLength(3);
+    expect(jobs.json().items).toHaveLength(4);
     expect(jobs.json().items[0].owner).toEqual(expect.objectContaining({ subject: "user-1" }));
     expect(events.json().items.map((item: any) => item.id)).toEqual(["event-owned", "event-other", "event-system"]);
     await app.close();
@@ -147,6 +149,57 @@ describe("dashboard API routes", () => {
     expect(forbidden.statusCode).toBe(403);
     expect(accepted.statusCode).toBe(202);
     expect(redis.added[0].stream).toBe("audio.model.tasks");
+    await app.close();
+  });
+
+  test("admin model resume dispatches configured model names", async () => {
+    const previousAsrModel = process.env.ASR_MODEL;
+    const previousDiarizationModel = process.env.DIARIZATION_MODEL;
+    process.env.ASR_MODEL = "local-asr";
+    process.env.DIARIZATION_MODEL = "local-diarization";
+    const redis = new FakeRedis();
+    const app = await buildServer({ db: new FakeDb(), redis, skipSchema: true, skipStorage: true });
+
+    try {
+      const accepted = await app.inject({
+        method: "POST",
+        url: "/v1/audio-jobs/job-resumable/resume",
+        headers: { "x-audioscratch-subject": "admin", "x-audioscratch-roles": "audioscratch-admin" }
+      });
+
+      expect(accepted.statusCode).toBe(202);
+      expect(JSON.parse(redis.added[0].fields.payload).payload).toEqual(expect.objectContaining({
+        asr_model: "local-asr",
+        diarization_model: "local-diarization"
+      }));
+    } finally {
+      if (previousAsrModel === undefined) delete process.env.ASR_MODEL;
+      else process.env.ASR_MODEL = previousAsrModel;
+      if (previousDiarizationModel === undefined) delete process.env.DIARIZATION_MODEL;
+      else process.env.DIARIZATION_MODEL = previousDiarizationModel;
+      await app.close();
+    }
+  });
+
+  test("admin media resume dispatches the configured media policy", async () => {
+    const redis = new FakeRedis();
+    const policy: MediaPolicy = {
+      allowed_kinds: ["audio", "video"],
+      max_size_bytes: 123456,
+      max_duration_seconds: 90,
+      target_audio: { container: "wav", sample_rate_hz: 8000, channels: 2 }
+    };
+    const app = await buildServer({ db: new FakeDb(), redis, skipSchema: true, skipStorage: true, mediaPolicy: policy });
+
+    const accepted = await app.inject({
+      method: "POST",
+      url: "/v1/audio-jobs/job-media-resumable/resume",
+      headers: { "x-audioscratch-subject": "admin", "x-audioscratch-roles": "audioscratch-admin" }
+    });
+
+    expect(accepted.statusCode).toBe(202);
+    expect(redis.added[0].stream).toBe("audio.media.tasks");
+    expect(JSON.parse(redis.added[0].fields.payload).payload.policy).toEqual(policy);
     await app.close();
   });
 });

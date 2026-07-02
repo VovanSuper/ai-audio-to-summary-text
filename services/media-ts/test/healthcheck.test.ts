@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { parseTcpEndpoint } from "../src/healthcheck.js";
+import { parseTcpEndpoint } from "../src/healthcheck";
 
 describe("media-ts healthcheck helpers", () => {
   test("parses Redis URLs into TCP endpoints", () => {

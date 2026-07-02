@@ -1,4 +1,4 @@
-import type { TranscriptSegment } from "./pipeline-contracts.js";
+import type { TranscriptSegment } from "./pipeline-contracts";
 
 const summaryJsonRepairedWarning = "Summary JSON response was truncated and repaired.";
 const summaryJsonUnescapedQuotesRepairedWarning = "Summary JSON response contained unescaped quotes and was repaired.";
@@ -141,7 +141,7 @@ export async function ollamaSummary(transcript: TranscriptSegment[]) {
       );
     }
     if (!response.ok) throw new Error(`Ollama failed (${response.status}) for model ${model}: ${(await response.text()).slice(0, 1000)}`);
-    const data = await response.json();
+    const data = (await response.json()) as { message: { content: string } };
     try {
       return normalizeSummary(parseJsonObject(data.message.content), transcript);
     } catch (err) {
@@ -199,7 +199,7 @@ export async function openAICompatibleSummary(transcript: TranscriptSegment[]) {
       );
     }
     if (!response.ok) throw new Error(`OpenAI-compatible summary failed (${response.status}) for model ${model}: ${(await response.text()).slice(0, 1000)}`);
-    const data = await response.json();
+    const data = (await response.json()) as { choices: Array<{ message: { content: string } }> };
     try {
       return normalizeSummary(parseJsonObject(data.choices[0].message.content), transcript);
     } catch (err) {

@@ -1,4 +1,4 @@
-import type { PipelineStage, StreamEnvelope } from "./contracts.js";
+import type { PipelineStage, StreamEnvelope } from "./contracts";
 
 export type RedisStreamsLike = {
   xAdd(stream: string, id: "*", fields: Record<string, string>): Promise<string>;

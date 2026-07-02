@@ -117,7 +117,7 @@ services:
       retries: 5
 
   worker-py:
-    profiles: ["python", "typescript-prod"]
+    profiles: ["python"]
     <<: *restart
     build:
       context: .
@@ -215,16 +215,15 @@ services:
       <<: *common-env
       STORAGE_ROOT: /data
       MAX_AUDIO_SECONDS: ${MAX_AUDIO_SECONDS:-7200}
-      # Sprint 1 keeps the legacy inline worker-ts pipeline in mock mode while
-      # the production conductor path is proven through media-ts/model-py
-      # stream contracts.
-      ASR_PROVIDER: mock
-      DIARIZATION_PROVIDER: mock
+      ASR_PROVIDER: ${ASR_PROVIDER:-mock}
+      ASR_MODEL: ${ASR_MODEL:-deepdml/faster-whisper-large-v3-turbo-ct2}
+      DIARIZATION_PROVIDER: ${DIARIZATION_PROVIDER:-mock}
+      DIARIZATION_MODEL: ${DIARIZATION_MODEL:-pyannote/speaker-diarization-community-1}
       DIARIZATION_SPEAKER_COUNT: ${DIARIZATION_SPEAKER_COUNT:-}
       DIARIZATION_MIN_SPEAKERS: ${DIARIZATION_MIN_SPEAKERS:-}
       DIARIZATION_MAX_SPEAKERS: ${DIARIZATION_MAX_SPEAKERS:-}
       DIARIZATION_ALIGNMENT_TOLERANCE_SECONDS: ${DIARIZATION_ALIGNMENT_TOLERANCE_SECONDS:-0.3}
-      SUMMARY_PROVIDER: mock
+      SUMMARY_PROVIDER: ${SUMMARY_PROVIDER:-mock}
       SUMMARY_TIMEOUT_SECONDS: ${SUMMARY_TIMEOUT_SECONDS:-600}
       SUMMARY_NUM_PREDICT: ${SUMMARY_NUM_PREDICT:-700}
       SUMMARY_TEMPERATURE: ${SUMMARY_TEMPERATURE:-0.1}
@@ -247,7 +246,7 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "dist/src/healthcheck.js"]
+      test: ["CMD", "node", "services/worker-ts/dist/src/healthcheck.js"]
       interval: 15s
       timeout: 10s
       retries: 5
@@ -271,7 +270,7 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "dist/src/healthcheck.js"]
+      test: ["CMD", "node", "services/media-ts/dist/src/healthcheck.js"]
       interval: 15s
       timeout: 10s
       retries: 5
@@ -284,7 +283,15 @@ services:
       dockerfile: services/model-py/Dockerfile
     environment:
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      STORAGE_ROOT: /data
       MODEL_SIDECAR_MODE: ${MODEL_SIDECAR_MODE:-mock}
+      ASR_PROVIDER: ${ASR_PROVIDER:-mock}
+      ASR_MODEL: ${ASR_MODEL:-deepdml/faster-whisper-large-v3-turbo-ct2}
+      DIARIZATION_PROVIDER: ${DIARIZATION_PROVIDER:-mock}
+      DIARIZATION_MODEL: ${DIARIZATION_MODEL:-pyannote/speaker-diarization-community-1}
+      HF_TOKEN: ${HF_TOKEN:-}
+      HF_HOME: ${HF_HOME:-/models/huggingface}
+      TORCH_HOME: ${TORCH_HOME:-/models/torch}
     volumes:
       - audio-data:/data
       - hf-cache:${HF_HOME:-/models/huggingface}
@@ -307,6 +314,7 @@ services:
       args:
         NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
     environment:
+      HOSTNAME: 0.0.0.0
       NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
     ports:
       - "3000:3000"

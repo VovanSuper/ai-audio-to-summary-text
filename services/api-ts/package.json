@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc",
+    "build": "node ../../scripts/build-service.mjs src/server.ts",
     "start": "node dist/src/server.js",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

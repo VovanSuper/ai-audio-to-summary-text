@@ -6,7 +6,7 @@
 // group must exist before `XREADGROUP` can read from it, and `MKSTREAM` lets us
 // create the group before any producer has written the first message.
 
-import { audioStreamNames, streamConsumerGroups } from "./contracts.js";
+import { audioStreamNames, streamConsumerGroups } from "./contracts";
 
 export type ConsumerGroupRedis = {
   xGroupCreate(

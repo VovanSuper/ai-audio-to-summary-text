@@ -15,6 +15,7 @@ ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
 COPY --from=deps /repo/node_modules node_modules
 COPY --from=deps /repo/package-lock.json package-lock.json
 COPY package.json package.json
+COPY tsconfig.base.json tsconfig.base.json
 COPY packages/shared packages/shared
 COPY apps/web apps/web
 RUN npm run build --workspace @audioscratch/web
@@ -23,7 +24,7 @@ FROM node:24-bookworm-slim AS runner
 RUN groupadd --system --gid 1001 audioscratch \
   && useradd --system --uid 1001 --gid audioscratch --no-create-home --shell /usr/sbin/nologin audioscratch \
   && apt-get update \
-  && apt-get install -y --no-install-recommends gosu \
+  && apt-get install -y --no-install-recommends dumb-init gosu \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV NODE_ENV=production
@@ -33,5 +34,5 @@ COPY --from=builder --chown=audioscratch:audioscratch /repo/apps/web/.next/stati
 COPY --from=builder --chown=audioscratch:audioscratch /repo/apps/web/public ./apps/web/public
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+ENTRYPOINT ["dumb-init", "--", "/usr/local/bin/entrypoint.sh"]
 CMD ["node", "apps/web/server.js"]

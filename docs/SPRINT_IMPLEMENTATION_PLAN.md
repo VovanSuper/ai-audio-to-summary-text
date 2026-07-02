@@ -95,6 +95,19 @@ The named prerequisite for the Day 06 keystone is landed:
 - Verification: `packages/shared` vitest passes (19 tests, including 7 new `bus-runtime` tests for create/idempotency/error-rethrow/spec-coverage); `worker-ts` typecheck, build, and tests (21) remain green.
 - Known follow-up for Day 06: the inline `worker-ts` loop still reads `audio.jobs` under the legacy group `workers` rather than the canonical `audio-workers`; reconcile this when the orchestrator consume loop replaces the inline path.
 
+## Implemented T08 — Media validation primitives
+
+- `services/media-ts/src/media.ts` now owns signature detection, bounded `ffprobe` probing, probe normalization, and stable validation failure codes.
+- Validation rejects unknown containers, no-audio/corrupt probes, and over-duration media before extraction or model work.
+- Verification: `media-ts` vitest and typecheck pass.
+
+## Implemented T09 — Media policy and WAV normalization primitives
+
+- `MediaPolicy` now includes max file size, and `media-ts` can derive the MVP policy from environment variables with safe defaults.
+- `validateMedia` rejects oversized files before probing, and accepted probes can be normalized through bounded FFmpeg argument-array calls.
+- `LocalWavExtractor` writes normalized output to `normalized/{jobId}.wav` under the configured storage root and returns the normalized storage key for stream results.
+- Verification: `media-ts` and `packages/shared` vitest/typecheck pass.
+
 ## Delivery Visualization
 
 ```mermaid

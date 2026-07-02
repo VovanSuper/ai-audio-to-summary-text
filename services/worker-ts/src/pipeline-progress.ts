@@ -1,4 +1,4 @@
-import type { PipelineStage, StageReporter } from "./pipeline-contracts.js";
+import type { PipelineStage, StageReporter } from "./pipeline-contracts";
 
 export const orderedPipelineStages: PipelineStage[] = [
   "validating",

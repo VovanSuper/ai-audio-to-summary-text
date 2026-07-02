@@ -18,7 +18,7 @@ describe("pipeline media subprocesses", () => {
     });
     vi.doMock("node:child_process", () => ({ execFile }));
 
-    const { ffprobe } = await import("../src/pipeline-media.js");
+    const { ffprobe } = await import("../src/pipeline-media");
     await ffprobe("input.wav");
 
     expect(execFile.mock.calls[0][2]).toEqual(expect.objectContaining({
@@ -38,7 +38,7 @@ describe("pipeline media subprocesses", () => {
     });
     vi.doMock("node:child_process", () => ({ execFile }));
 
-    const { normalizeAudio } = await import("../src/pipeline-media.js");
+    const { normalizeAudio } = await import("../src/pipeline-media");
     await normalizeAudio("input.wav", "output.wav", 90);
 
     expect(execFile.mock.calls[0][2]).toEqual(expect.objectContaining({

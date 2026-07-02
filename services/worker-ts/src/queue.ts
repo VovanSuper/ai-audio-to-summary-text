@@ -1,4 +1,4 @@
-import { audioStreamNames, createStreamEnvelope } from "@audioscratch/shared/src/contracts.js";
+import { audioStreamNames, createStreamEnvelope, streamConsumerGroups } from "@audioscratch/shared/src/contracts";
 
 type RedisStreamMessage = {
   id: string;
@@ -27,7 +27,7 @@ export class RedisJobQueue {
   constructor(
     private readonly redis: RedisLike,
     readonly name: string = audioStreamNames.jobs,
-    private readonly group = "workers",
+    private readonly group: string = streamConsumerGroups.jobs,
     private readonly consumer = "worker-ts"
   ) {}
 

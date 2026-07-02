@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { mkdir } from "node:fs/promises";
 
-import { buildServer, type ApiDb, type ApiRedis } from "../src/server.js";
-import type { AuthConfig, TokenVerifier } from "../src/auth.js";
+import { buildServer, type ApiDb, type ApiRedis } from "../src/server";
+import type { AuthConfig, TokenVerifier } from "../src/auth";
 
 const authConfig: AuthConfig = {
   enabled: true,

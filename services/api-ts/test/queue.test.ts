@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { RedisJobQueue } from "../src/queue.js";
+import { RedisJobQueue } from "../src/queue";
 
 class FakeRedis {
   added: Array<{ stream: string; id: string; fields: Record<string, string> }> = [];

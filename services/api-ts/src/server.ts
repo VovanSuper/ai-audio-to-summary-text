@@ -7,12 +7,19 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { pipeline } from "node:stream/promises";
 import { createClient } from "redis";
-import { activeJobStatuses, audioStreamNames, createStreamEnvelope, percentByStatus } from "@audioscratch/shared/src/contracts.js";
-import { RedisStreamsBus, type RedisStreamsLike } from "@audioscratch/shared/src/streams.js";
-import { ensureSchema, pool, type Queryable } from "./db.js";
-import { RedisJobQueue } from "./queue.js";
-import { SlidingWindowRateLimiter } from "./rate-limit.js";
-import { authConfigFromEnv, createPrincipalResolver, type AuthConfig, type TokenVerifier } from "./auth.js";
+import {
+  activeJobStatuses,
+  audioStreamNames,
+  createStreamEnvelope,
+  mediaPolicyFromEnv,
+  percentByStatus,
+  type MediaPolicy
+} from "@audioscratch/shared/src/contracts";
+import { RedisStreamsBus, type RedisStreamsLike } from "@audioscratch/shared/src/streams";
+import { ensureSchema, pool, type Queryable } from "./db";
+import { RedisJobQueue } from "./queue";
+import { SlidingWindowRateLimiter } from "./rate-limit";
+import { authConfigFromEnv, createPrincipalResolver, type AuthConfig, type TokenVerifier } from "./auth";
 
 const maxUploadBytesRaw = process.env.MAX_UPLOAD_BYTES ?? "52428800";
 const parsedMaxUpload = Number.parseInt(maxUploadBytesRaw, 10);
@@ -42,6 +49,7 @@ export type BuildServerOptions = {
   skipStorage?: boolean;
   auth?: AuthConfig;
   verifyToken?: TokenVerifier;
+  mediaPolicy?: MediaPolicy;
 };
 
 function error(code: string, message: string, statusCode: number, details: Record<string, unknown> = {}) {
@@ -117,8 +125,16 @@ function serializeJob(row: Record<string, any>, includeOwner: boolean) {
   };
 }
 
+function modelTaskDefaults(env: Record<string, string | undefined> = process.env) {
+  return {
+    asr_model: env.ASR_MODEL ?? "mock-asr",
+    diarization_model: env.DIARIZATION_MODEL ?? "mock-diarization"
+  };
+}
+
 export async function buildServer(options: BuildServerOptions = {}) {
   const db = options.db ?? pool;
+  const mediaPolicy = options.mediaPolicy ?? mediaPolicyFromEnv();
   if (!options.skipSchema) await ensureSchema(db);
   if (!options.skipStorage) await mkdir(join(storageRoot, "uploads"), { recursive: true });
 
@@ -386,8 +402,8 @@ export async function buildServer(options: BuildServerOptions = {}) {
       attempt: Number(row.attempt_count ?? 0) + 1,
       idempotency_key: `${jobId}:${row.resume_stage ?? "retrying"}:${Number(row.attempt_count ?? 0) + 1}`,
       payload: stream === audioStreamNames.mediaTasks
-        ? { type: "media.extract_wav", input_storage_key: row.storage_key, policy: { allowed_kinds: ["audio"], max_duration_seconds: 7200, target_audio: { container: "wav", sample_rate_hz: 16000, channels: 1 } } }
-        : { type: "model.asr_diarize", normalized_storage_key: row.normalized_storage_key ?? `normalized/${jobId}.wav`, asr_model: "mock", diarization_model: "mock" }
+        ? { type: "media.extract_wav", input_storage_key: row.storage_key, policy: mediaPolicy }
+        : { type: "model.asr_diarize", normalized_storage_key: row.normalized_storage_key ?? `normalized/${jobId}.wav`, ...modelTaskDefaults() }
     }));
     return reply.status(202).send({ job_id: jobId, status: "queued", resumed_from: row.resume_stage });
   });

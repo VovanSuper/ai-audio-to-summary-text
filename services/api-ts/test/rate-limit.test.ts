@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { SlidingWindowRateLimiter } from "../src/rate-limit.js";
+import { SlidingWindowRateLimiter } from "../src/rate-limit";
 
 describe("SlidingWindowRateLimiter", () => {
   test("allows requests under the limit", () => {

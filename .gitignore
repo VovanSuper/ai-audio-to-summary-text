@@ -222,7 +222,7 @@ __marimo__/
 
 # Dependencies
 /node_modules
-node_modules/
+**/node_modules/
 /.pnp
 .pnp.js
 

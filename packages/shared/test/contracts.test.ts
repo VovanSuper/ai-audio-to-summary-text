@@ -6,6 +6,7 @@ import {
   jobEventSeverities,
   audioStreamNames,
   createStreamEnvelope,
+  mediaPolicyFromEnv,
   streamConsumerGroups,
   jobStatuses,
   terminalJobStatuses,
@@ -15,7 +16,7 @@ import {
   type MediaTaskMessage,
   type ModelTaskMessage,
   type StreamEnvelope
-} from "../src/contracts.js";
+} from "../src/contracts";
 
 describe("shared production contracts", () => {
   test("defines canonical Redis Stream names for the vertical slice", () => {
@@ -58,7 +59,40 @@ describe("shared production contracts", () => {
   test("exports the default MVP media policy", () => {
     expect(defaultMediaPolicy).toEqual({
       allowed_kinds: ["audio"],
+      max_size_bytes: 50 * 1024 * 1024,
       max_duration_seconds: 7200,
+      target_audio: { container: "wav", sample_rate_hz: 16000, channels: 1 }
+    });
+  });
+
+  test("builds media policy from environment-compatible values", () => {
+    expect(mediaPolicyFromEnv({
+      MEDIA_ALLOWED_KINDS: "audio, video,document",
+      MEDIA_MAX_SIZE_BYTES: "123456",
+      MEDIA_MAX_DURATION_SECONDS: "90",
+      MEDIA_TARGET_SAMPLE_RATE_HZ: "8000",
+      MEDIA_TARGET_CHANNELS: "2"
+    })).toEqual({
+      allowed_kinds: ["audio", "video"],
+      max_size_bytes: 123456,
+      max_duration_seconds: 90,
+      target_audio: { container: "wav", sample_rate_hz: 8000, channels: 2 }
+    });
+  });
+
+  test("falls back to legacy upload and duration environment names", () => {
+    expect(mediaPolicyFromEnv({
+      MEDIA_ALLOWED_KINDS: "document",
+      MEDIA_MAX_SIZE_BYTES: "bad",
+      MAX_UPLOAD_BYTES: "654321",
+      MEDIA_MAX_DURATION_SECONDS: "bad",
+      MAX_AUDIO_SECONDS: "120",
+      MEDIA_TARGET_SAMPLE_RATE_HZ: "0",
+      MEDIA_TARGET_CHANNELS: "-1"
+    })).toEqual({
+      allowed_kinds: ["audio"],
+      max_size_bytes: 654321,
+      max_duration_seconds: 120,
       target_audio: { container: "wav", sample_rate_hz: 16000, channels: 1 }
     });
   });
@@ -160,6 +194,7 @@ describe("shared production contracts", () => {
         input_storage_key: "uploads/job-1.bin",
         policy: {
           allowed_kinds: ["audio"],
+          max_size_bytes: 50 * 1024 * 1024,
           max_duration_seconds: 7200,
           target_audio: { container: "wav", sample_rate_hz: 16000, channels: 1 }
         }

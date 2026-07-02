@@ -6,6 +6,9 @@ import time
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
+from .model_cache import main as run_model_cache
+from .worker import ensure_model_group, serve_forever
+
 
 def parse_tcp_endpoint(raw_url: str, *, default_port: int) -> tuple[str, int]:
     parsed = urlparse(raw_url)
@@ -25,20 +28,19 @@ def emit_ready() -> None:
         "ts": datetime.now(timezone.utc).isoformat(),
         "service": "model-py",
         "event": "model.ready",
-        "mode": "mock",
+        "mode": os.environ.get("MODEL_SIDECAR_MODE", "stream"),
         "postgres_access": False,
     }))
 
 
 def serve() -> None:
+    import redis
+
+    redis_url = os.environ.get("REDIS_URL", "redis://redis:6379/0")
+    redis_client = redis.from_url(redis_url, decode_responses=True)
+    ensure_model_group(redis_client)
     emit_ready()
-    while True:
-        time.sleep(60)
-        print(json.dumps({
-            "ts": datetime.now(timezone.utc).isoformat(),
-            "service": "model-py",
-            "event": "model.heartbeat",
-        }))
+    serve_forever(redis_client, consumer=f"{os.getpid()}-{int(time.time() * 1000)}")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -53,7 +55,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.serve:
         serve()
         return
-    emit_ready()
+    run_model_cache()
 
 
 if __name__ == "__main__":

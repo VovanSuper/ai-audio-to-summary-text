@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
-import { audioStreamNames, createStreamEnvelope } from "../src/contracts.js";
-import { RedisStreamsBus, type RedisStreamsLike } from "../src/streams.js";
+import { audioStreamNames, createStreamEnvelope } from "../src/contracts";
+import { RedisStreamsBus, type RedisStreamsLike } from "../src/streams";
 
 class FakeRedisStreams implements RedisStreamsLike {
   added: Array<{ stream: string; fields: Record<string, string> }> = [];

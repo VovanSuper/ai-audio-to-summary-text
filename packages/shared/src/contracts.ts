@@ -97,6 +97,7 @@ export type StreamEnvelope<TPayload = unknown> = {
 
 export type MediaPolicy = {
   allowed_kinds: Array<"audio" | "video">;
+  max_size_bytes: number;
   max_duration_seconds: number;
   target_audio: {
     container: "wav";
@@ -107,6 +108,7 @@ export type MediaPolicy = {
 
 export const defaultMediaPolicy: MediaPolicy = {
   allowed_kinds: ["audio"],
+  max_size_bytes: 50 * 1024 * 1024,
   max_duration_seconds: 7200,
   target_audio: {
     container: "wav",
@@ -114,6 +116,32 @@ export const defaultMediaPolicy: MediaPolicy = {
     channels: 1
   }
 };
+
+function positiveInt(value: string | undefined, fallback: number): number {
+  const parsed = Number.parseInt(value ?? "", 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function allowedKindsFromEnv(value: string | undefined): Array<"audio" | "video"> {
+  const kinds = (value ?? "")
+    .split(",")
+    .map((kind) => kind.trim())
+    .filter((kind): kind is "audio" | "video" => kind === "audio" || kind === "video");
+  return kinds.length > 0 ? [...new Set(kinds)] : [...defaultMediaPolicy.allowed_kinds];
+}
+
+export function mediaPolicyFromEnv(env: Record<string, string | undefined> = process.env): MediaPolicy {
+  return {
+    allowed_kinds: allowedKindsFromEnv(env.MEDIA_ALLOWED_KINDS),
+    max_size_bytes: positiveInt(env.MEDIA_MAX_SIZE_BYTES, positiveInt(env.MAX_UPLOAD_BYTES, defaultMediaPolicy.max_size_bytes)),
+    max_duration_seconds: positiveInt(env.MEDIA_MAX_DURATION_SECONDS, positiveInt(env.MAX_AUDIO_SECONDS, defaultMediaPolicy.max_duration_seconds)),
+    target_audio: {
+      container: "wav",
+      sample_rate_hz: positiveInt(env.MEDIA_TARGET_SAMPLE_RATE_HZ, defaultMediaPolicy.target_audio.sample_rate_hz),
+      channels: positiveInt(env.MEDIA_TARGET_CHANNELS, defaultMediaPolicy.target_audio.channels)
+    }
+  };
+}
 
 export type MediaTaskMessage = {
   type: "media.extract_wav";

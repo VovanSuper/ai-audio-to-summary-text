@@ -1,13 +1,13 @@
 import { describe, expect, test } from "vitest";
 
-import { audioStreamNames, streamConsumerGroups } from "../src/contracts.js";
+import { audioStreamNames, streamConsumerGroups } from "../src/contracts";
 import {
   bootstrapConsumerGroups,
   defaultConsumerGroupSpecs,
   ensureConsumerGroup,
   isBusyGroupError,
   type ConsumerGroupRedis
-} from "../src/bus-runtime.js";
+} from "../src/bus-runtime";
 
 class FakeGroupRedis implements ConsumerGroupRedis {
   calls: Array<{ key: string; group: string; id: string; mkstream: boolean }> = [];

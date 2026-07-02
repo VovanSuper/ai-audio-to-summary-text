@@ -27,6 +27,7 @@ create table if not exists jobs (
   transcript_json jsonb,
   summary_json jsonb,
   metadata_json jsonb not null default '{}'::jsonb,
+  processed_idempotency_keys text[] not null default '{}'::text[],
   worker_id text,
   heartbeat_at timestamptz,
   attempt_count integer not null default 0,
@@ -52,6 +53,7 @@ alter table jobs add column if not exists error_transient boolean;
 alter table jobs add column if not exists resume_stage text;
 alter table jobs add column if not exists asr_json jsonb;
 alter table jobs add column if not exists diarization_json jsonb;
+alter table jobs add column if not exists processed_idempotency_keys text[] not null default '{}'::text[];
 
 create table if not exists job_events (
   id uuid primary key,

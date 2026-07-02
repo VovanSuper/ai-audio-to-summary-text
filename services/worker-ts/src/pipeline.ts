@@ -1,17 +1,17 @@
 import { mkdir, readFile } from "node:fs/promises";
 import { join, parse } from "node:path";
 
-import { groupWordsBySpeaker } from "./pipeline-alignment.js";
-export { groupWordsBySpeaker } from "./pipeline-alignment.js";
-export type { MediaReporter, PipelineStage, ProcessedResult, StageReporter, TranscriptSegment, Word } from "./pipeline-contracts.js";
-import type { MediaReporter, ProcessedResult, StageReporter } from "./pipeline-contracts.js";
-import { detectAudioSignature, ffprobe, normalizeAudio, validateProbe } from "./pipeline-media.js";
-export { detectAudioSignature } from "./pipeline-media.js";
-import { formatAsrProgress, orderedPipelineStages, report } from "./pipeline-progress.js";
-export { formatAsrProgress, orderedPipelineStages } from "./pipeline-progress.js";
-import { mockSummary, normalizeSummary, ollamaSummary, openAICompatibleSummary, parseJsonObject } from "./pipeline-summary.js";
-export { mockSummary, normalizeSummary, openAICompatibleSummary, parseJsonObject } from "./pipeline-summary.js";
-import { mockTranscribe } from "./pipeline-transcription.js";
+import { groupWordsBySpeaker } from "./pipeline-alignment";
+export { groupWordsBySpeaker } from "./pipeline-alignment";
+export type { MediaReporter, PipelineStage, ProcessedResult, StageReporter, TranscriptSegment, Word } from "./pipeline-contracts";
+import type { MediaReporter, ProcessedResult, StageReporter } from "./pipeline-contracts";
+import { detectAudioSignature, ffprobe, normalizeAudio, validateProbe } from "./pipeline-media";
+export { detectAudioSignature } from "./pipeline-media";
+import { formatAsrProgress, orderedPipelineStages, report } from "./pipeline-progress";
+export { formatAsrProgress, orderedPipelineStages } from "./pipeline-progress";
+import { mockSummary, normalizeSummary, ollamaSummary, openAICompatibleSummary, parseJsonObject } from "./pipeline-summary";
+export { mockSummary, normalizeSummary, openAICompatibleSummary, parseJsonObject } from "./pipeline-summary";
+import { mockTranscribe } from "./pipeline-transcription";
 
 const storageRoot = process.env.STORAGE_ROOT ?? "/data";
 

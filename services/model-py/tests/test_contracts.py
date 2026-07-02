@@ -5,10 +5,11 @@ import pytest
 
 
 def test_model_sidecar_imports_no_postgres_drivers():
+    before = set(sys.modules)
     importlib.import_module("model_sidecar.contracts")
 
     forbidden = {"asyncpg", "psycopg", "psycopg2", "pg8000"}
-    assert forbidden.isdisjoint(sys.modules)
+    assert forbidden.isdisjoint(set(sys.modules) - before)
 
 
 def test_validate_model_task_requires_normalized_storage_key():

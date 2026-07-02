@@ -1,4 +1,4 @@
-import type { Word } from "./pipeline-contracts.js";
+import type { Word } from "./pipeline-contracts";
 
 export async function mockTranscribe(): Promise<Word[]> {
   return [

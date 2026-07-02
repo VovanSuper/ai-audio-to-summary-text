@@ -3,7 +3,7 @@ FROM node:24-bookworm-slim
 RUN groupadd --system --gid 1001 audioscratch \
   && useradd --system --uid 1001 --gid audioscratch --no-create-home --shell /usr/sbin/nologin audioscratch \
   && apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg gosu \
+  && apt-get install -y --no-install-recommends dumb-init ffmpeg gosu \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /repo
@@ -18,6 +18,8 @@ COPY services/media-ts/package.json services/media-ts/package.json
 COPY services/worker-ts/package.json services/worker-ts/package.json
 RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --no-audit --fund=false
 
+COPY tsconfig.base.json tsconfig.base.json
+COPY scripts scripts
 COPY packages/shared packages/shared
 COPY services/media-ts services/media-ts
 RUN npm run build --workspace @audioscratch/media-ts
@@ -27,5 +29,5 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 
 RUN chown -R audioscratch:audioscratch /repo
 
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+ENTRYPOINT ["dumb-init", "--", "/usr/local/bin/entrypoint.sh"]
 CMD ["npm", "run", "start", "--workspace", "@audioscratch/media-ts"]
